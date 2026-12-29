@@ -6,4 +6,9 @@ export const XP_SUBIR = [
   535, 615, 710, 815, 935, 1075, 1240, 1425, 1635, 1880, 2165, 2490,
 ]
 
-export const NIVEL_MAX = 25
+// Nivel en el que se llega a la última etapa del viaje.
+export const NIVEL_HERO = 25
+
+// Después de Hero el camino sigue: cada nivel cuesta siempre lo mismo (más o
+// menos un mes de constancia) y suma una estrella.
+export const XP_POR_ESTRELLA = 2600

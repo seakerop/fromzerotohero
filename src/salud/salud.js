@@ -3,7 +3,6 @@
 // disponible" y la app sigue funcionando igual que siempre. El plugin se
 // carga con import dinámico para no meterlo en el paquete de la web.
 
-const DIA_MS = 86400000
 const HORA_CORTE = 4 // el día de la app empieza a las 04:00 (CONTRACT §5)
 
 export function esNativo() {
@@ -52,9 +51,9 @@ export async function pedirPermisoPasos() {
 // [inicio, fin) de un día de la app: de las 04:00 a las 04:00 del siguiente,
 // en hora local, para que cuadre con el corte de día del motor.
 function rangoDeDia(clave) {
-  const [a, m, d] = String(clave).split('-').map(Number)
-  const inicio = new Date(a, m - 1, d, HORA_CORTE, 0, 0, 0)
-  return { inicio: inicio.toISOString(), fin: new Date(inicio.getTime() + DIA_MS).toISOString() }
+  const [a, m, d] = clave.split('-').map(Number)
+  const corte = (dia) => new Date(a, m - 1, dia, HORA_CORTE).toISOString()
+  return { inicio: corte(d), fin: corte(d + 1) }
 }
 
 // Pasos totales de ese día de la app, o null si Salud no da nada (sin

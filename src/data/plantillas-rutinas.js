@@ -35,7 +35,7 @@ export const PLANTILLAS = [
           pl('remo-polea-baja', 3, 10),
           pl('peso-muerto-rumano', 3, 10),
           pl('elevaciones-laterales', 3, 12),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
         ],
       },
       {
@@ -100,7 +100,7 @@ export const PLANTILLAS = [
           pl('press-banca', 3, 8),
           pl('remo-polea-baja', 3, 10),
           pl('elevaciones-laterales', 3, 12),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
         ],
       },
       {
@@ -152,7 +152,7 @@ export const PLANTILLAS = [
           pl('peso-muerto-rumano', 3, 10),
           pl('prensa', 3, 10),
           pl('gemelos', 3, 15),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
         ],
       },
       {
@@ -197,7 +197,7 @@ export const PLANTILLAS = [
           pl('curl-femoral', 3, 10),
           pl('prensa', 3, 10),
           pl('gemelos', 3, 15),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
         ],
       },
       {
@@ -265,7 +265,7 @@ export const PLANTILLAS = [
           pl('sentadilla-goblet', 3, 12),
           pl('press-pecho-maquina', 3, 12),
           pl('remo-con-mancuerna', 3, 12),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
         ],
       },
     ],
@@ -325,7 +325,7 @@ export const PLANTILLAS = [
           pl('sentadilla-goblet', 3, 12),
           pl('press-pecho-maquina', 3, 12),
           pl('jalon-estrecho', 3, 12),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
         ],
       },
     ],
@@ -382,7 +382,7 @@ export const PLANTILLAS = [
           pl('peso-muerto-rumano', 3, 8),
           pl('zancadas-bulgaras', 3, 10),
           pl('hip-thrust', 3, 10),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
           pl('elevaciones-de-piernas', 3, 12),
         ],
       },
@@ -410,7 +410,7 @@ PLANTILLAS.push(
           pl('flexiones-inclinadas', 3, 10),
           pl('remo-invertido', 3, 8),
           pl('puente-gluteo', 3, 15),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
         ],
       },
       {
@@ -443,7 +443,7 @@ PLANTILLAS.push(
           pl('flexiones-inclinadas', 3, 10),
           pl('remo-invertido', 3, 8),
           pl('puente-gluteo', 3, 15),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
         ],
       },
       {
@@ -485,7 +485,7 @@ PLANTILLAS.push(
           pl('dominadas', 3, 5),
           pl('flexiones', 3, 10),
           pl('sentadilla-aire', 3, 15),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
         ],
       },
       {
@@ -516,7 +516,7 @@ PLANTILLAS.push(
           pl('flexiones', 3, 10),
           pl('dominadas', 3, 5),
           pl('sentadilla-aire', 3, 15),
-          pl('plancha', 3, 1),
+          pl('plancha', 3, 30),
         ],
       },
       {
@@ -547,10 +547,6 @@ export const EQUIPOS = [
   ['casa', 'En casa'],
   ['calistenia', 'Calistenia'],
 ]
-
-export function plantillasPorDias(dias) {
-  return PLANTILLAS.filter((p) => p.diasSemana === dias)
-}
 
 // Las plantillas sin campo `equipo` son de gimnasio (las 8 originales).
 export function plantillasFiltradas(dias, equipo) {

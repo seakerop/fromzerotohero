@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { XP_SUBIR, NIVEL_MAX } from '../../src/data/niveles.js'
+import { XP_SUBIR, NIVEL_HERO, XP_POR_ESTRELLA } from '../../src/data/niveles.js'
 import { ETAPAS, etapaDeNivel } from '../../src/data/etapas.js'
 import { nivelDesdeXp } from '../../src/engine/niveles.js'
 
@@ -7,7 +7,7 @@ describe('tabla de niveles', () => {
   it('tiene 24 escalones y suma 18.410 hasta el nivel 25', () => {
     expect(XP_SUBIR).toHaveLength(24)
     expect(XP_SUBIR.reduce((a, b) => a + b, 0)).toBe(18410)
-    expect(NIVEL_MAX).toBe(25)
+    expect(NIVEL_HERO).toBe(25)
   })
 
   it('coincide con la tabla literal del contrato en sus extremos', () => {
@@ -48,16 +48,15 @@ describe('nivelDesdeXp', () => {
     expect(nivelDesdeXp(495).etapa.id).toBe('umbral')
   })
 
-  it('nivel 25 es el tope: xpParaSubir null, progreso 1, y el XP sigue acumulándose', () => {
+  it('al llegar a Hero el camino sigue: niveles iguales y una estrella cada uno', () => {
     expect(nivelDesdeXp(18409).nivel).toBe(24)
-    const tope = nivelDesdeXp(18410)
-    expect(tope.nivel).toBe(25)
-    expect(tope.etapa.id).toBe('hero')
-    expect(tope.xpParaSubir).toBeNull()
-    expect(tope.progreso).toBe(1)
-    const pasado = nivelDesdeXp(20000)
-    expect(pasado.nivel).toBe(25)
-    expect(pasado.xpEnNivel).toBe(1590)
+    const hero = nivelDesdeXp(18410)
+    expect(hero).toMatchObject({ nivel: 25, estrellas: 0, xpEnNivel: 0, xpParaSubir: XP_POR_ESTRELLA, progreso: 0 })
+    expect(hero.etapa.id).toBe('hero')
+    expect(nivelDesdeXp(20000)).toMatchObject({ nivel: 25, estrellas: 0, xpEnNivel: 1590 })
+    const segunda = nivelDesdeXp(18410 + 2 * XP_POR_ESTRELLA + 5)
+    expect(segunda).toMatchObject({ nivel: 27, estrellas: 2, xpEnNivel: 5 })
+    expect(segunda.etapa.id).toBe('hero')
   })
 })
 

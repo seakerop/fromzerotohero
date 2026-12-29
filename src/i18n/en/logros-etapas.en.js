@@ -23,7 +23,7 @@ export const LOGROS_EN = {
   },
   primera_semana: {
     nombre: 'The First Week',
-    descripcion: 'A perfect week: every day planned, every day kept.',
+    descripcion: 'A perfect week: as many workouts as you set out to do.',
   },
   mes_camino: {
     nombre: 'A Month on the Path',
@@ -31,11 +31,11 @@ export const LOGROS_EN = {
   },
   mas_fuerte: {
     nombre: 'Stronger Than Yesterday',
-    descripcion: 'Your first PR. Stronger than yesterday — literally.',
+    descripcion: 'Your first record. Stronger than yesterday — literally.',
   },
   rompe_limites: {
     nombre: 'Limitbreaker',
-    descripcion: '10 PRs. The limits were only suggestions.',
+    descripcion: '10 records. The limits were only suggestions.',
   },
   el_retorno: {
     nombre: 'The Return',
@@ -43,11 +43,11 @@ export const LOGROS_EN = {
   },
   imparable: {
     nombre: 'Unstoppable',
-    descripcion: 'A 10-day planned streak. Nothing slows you down.',
+    descripcion: 'A streak of 10 workouts. Nothing slows you down.',
   },
   camino_diario: {
     nombre: 'The Path Is Made by Walking',
-    descripcion: '7 straight days moving above your baseline.',
+    descripcion: '7 straight days filling your step bar.',
   },
   el_espejo: {
     nombre: 'The Mirror',
@@ -67,19 +67,19 @@ export const LOGROS_EN = {
   },
   racha_25: {
     nombre: 'Iron Will',
-    descripcion: 'A 25-day planned streak. The habit is armor now.',
+    descripcion: 'A streak of 25 workouts. The habit is armor now.',
   },
   racha_50: {
     nombre: 'Unbreakable Oath',
-    descripcion: 'A 50-day planned streak. Your word weighs more than the bar.',
+    descripcion: 'A streak of 50 workouts. Your word weighs more than the bar.',
   },
   pr_25: {
     nombre: 'Record Collector',
-    descripcion: '25 PRs. Yesterday can\'t keep up with you anymore.',
+    descripcion: '25 records. Yesterday can\'t keep up with you anymore.',
   },
   pr_50: {
     nombre: 'Legend of the Iron',
-    descripcion: '50 PRs. The plates know you when you walk in.',
+    descripcion: '50 records. The plates know you when you walk in.',
   },
   estacion_entera: {
     nombre: 'A Whole Season',
@@ -95,7 +95,7 @@ export const LOGROS_EN = {
   },
   cien_toneladas: {
     nombre: 'A Hundred Tons',
-    descripcion: '100,000 kg moved. Half a blue whale, without breaking a sweat.',
+    descripcion: '100,000 kg moved. More than half a blue whale, without breaking a sweat.',
   },
   arsenal: {
     nombre: 'The Arsenal',
@@ -110,16 +110,48 @@ export const LOGROS_EN = {
     descripcion: 'You\'ve forged your own exercise. The library is yours too.',
   },
   pacto_sellado: {
-    nombre: 'Pact of Brothers',
+    nombre: 'Sworn Companions',
     descripcion: 'The Pact is sealed. You no longer walk alone.',
   },
   primera_meta: {
     nombre: 'Word Kept',
-    descripcion: 'Your first goal achieved. You said you would. You did.',
+    descripcion: 'Your first strength or workout goal achieved. You said you would. You did.',
   },
   cinco_metas: {
     nombre: 'Goal Hunter',
-    descripcion: 'Five goals achieved. You aim, and you hit.',
+    descripcion: 'Five strength or workout goals achieved. You aim, and you hit.',
+  },
+  mil_repeticiones: {
+    nombre: 'A Thousand Reps',
+    descripcion: '1,000 reps with no weight but your own. The body is a gym too.',
+  },
+  diez_mil_repeticiones: {
+    nombre: 'Ten Thousand Reps',
+    descripcion: '10,000 reps with your own body. That\'s no longer a habit, it\'s a craft.',
+  },
+  doce_semanas: {
+    nombre: 'Twelve Perfect Weeks',
+    descripcion: '12 weeks with every planned workout done, in a row or not. That is how walls go up.',
+  },
+  caminante: {
+    nombre: 'The Wanderer',
+    descripcion: '30 days with a full step bar. The roads remember you by now.',
+  },
+  cien_caminos: {
+    nombre: 'A Hundred Roads',
+    descripcion: '100 days with a full step bar. You\'ve crossed half the realm on foot.',
+  },
+  doscientas_gestas: {
+    nombre: 'Two Hundred Feats',
+    descripcion: '200 sessions complete. Some castles have fewer stones.',
+  },
+  quinientas_toneladas: {
+    nombre: 'Five Hundred Tons',
+    descripcion: '500,000 kg moved. More than a jumbo jet loaded to the brim.',
+  },
+  mas_alla: {
+    nombre: 'Beyond Hero',
+    descripcion: 'Level 30. The story didn\'t end there.',
   },
 }
 

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { afterAll, beforeAll, describe, it, expect } from 'vitest'
 import {
   claveDia,
   claveSemana,
@@ -6,7 +6,10 @@ import {
   diasEntre,
   sumarDias,
   formatearFecha,
+  formatearFechaConDia,
+  formatearMes,
 } from '../../src/engine/fechas.js'
+import { establecerIdioma } from '../../src/i18n/idioma.js'
 
 describe('claveDia (corte a las 04:00)', () => {
   it('una sesión a la 01:30 del martes cuenta como lunes', () => {
@@ -27,6 +30,25 @@ describe('claveDia (corte a las 04:00)', () => {
 
   it('cruza el borde de año: 1 de enero a las 02:00 es 31 de diciembre', () => {
     expect(claveDia(new Date(2026, 0, 1, 2, 0))).toBe('2025-12-31')
+  })
+})
+
+describe('claveDia las noches del cambio de hora', () => {
+  const zona = process.env.TZ
+  beforeAll(() => { process.env.TZ = 'Europe/Madrid' })
+  afterAll(() => {
+    if (zona === undefined) delete process.env.TZ
+    else process.env.TZ = zona
+  })
+
+  it('en marzo, a las 04:30 ya es domingo aunque la noche haya sido de tres horas', () => {
+    expect(claveDia(new Date(2026, 2, 29, 4, 30))).toBe('2026-03-29')
+    expect(claveDia(new Date(2026, 2, 29, 3, 30))).toBe('2026-03-28')
+  })
+
+  it('en octubre, a las 03:30 sigue siendo sábado aunque haya sido de cinco', () => {
+    expect(claveDia(new Date(2026, 9, 25, 3, 30))).toBe('2026-10-24')
+    expect(claveDia(new Date(2026, 9, 25, 4, 0))).toBe('2026-10-25')
   })
 })
 
@@ -92,8 +114,29 @@ describe('diasEntre y sumarDias', () => {
 
 describe('formatearFecha', () => {
   it('formatea para UI en es-ES', () => {
-    expect(formatearFecha('2026-07-21')).toBe('21 jul')
-    expect(formatearFecha('2026-01-05')).toBe('5 ene')
-    expect(formatearFecha('2026-12-31')).toBe('31 dic')
+    const hoy = '2026-08-01'
+    expect(formatearFecha('2026-07-21', hoy)).toBe('21 jul')
+    expect(formatearFecha('2026-01-05', hoy)).toBe('5 ene')
+    expect(formatearFecha('2026-12-31', hoy)).toBe('31 dic')
+  })
+
+  it('lo que queda lejos lleva el año; lo de hace unas semanas, no, aunque haya cambiado el año', () => {
+    expect(formatearFecha('2026-12-28', '2027-01-03')).toBe('28 dic')
+    expect(formatearFecha('2025-12-28', '2026-12-29')).toBe('28 dic 2025')
+    expect(formatearFechaConDia('2025-12-28', '2026-12-29')).toBe('dom, 28 dic 2025')
+    establecerIdioma('en')
+    expect(formatearFecha('2025-12-28', '2026-12-29')).toBe('Dec 28, 2025')
+    establecerIdioma('es')
+  })
+})
+
+describe('fechas para leer', () => {
+  it('día de la semana y mes, en los dos idiomas', () => {
+    expect(formatearFechaConDia('2026-12-28', '2026-12-29')).toBe('lun, 28 dic')
+    expect(formatearMes('2026-12')).toBe('diciembre de 2026')
+    establecerIdioma('en')
+    expect(formatearFechaConDia('2026-12-28', '2026-12-29')).toBe('Mon, Dec 28')
+    expect(formatearMes('2026-12')).toBe('December 2026')
+    establecerIdioma('es')
   })
 })

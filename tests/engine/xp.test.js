@@ -5,11 +5,8 @@ import { crearEstadoInicial, aplicar } from '../../src/engine/motor.js'
 
 function estadoBase(hoy = '2026-07-20', extra = {}) {
   const inicial = crearEstadoInicial({
-    apodo: 'Emilio',
-    edad: 31,
-    alturaCm: 178,
+    apodo: 'Noa',
     pesoKg: 96.5,
-    objetivo: 'ambos',
     experiencia: 'algo',
     pasosDia: 4000,
     diasEjercicioSemana: 2,

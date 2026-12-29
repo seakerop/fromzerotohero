@@ -2,16 +2,26 @@ import { describe, expect, it } from 'vitest'
 import { aplicar, crearEstadoInicial } from '../../src/engine/motor.js'
 import {
   estadoDeMeta,
+  fmtDeMeta,
   metaMasCercana,
   metasRecienCumplidas,
   nombreDeMeta,
+  objetivoSugerido,
   pesoReferencia,
 } from '../../src/engine/metas.js'
-import { ejerciciosDistintos, evaluarLogros, volumenTotal } from '../../src/engine/logros.js'
+import {
+  cuentaDeLogro,
+  ejerciciosDistintos,
+  evaluarLogros,
+  repeticionesSinPeso,
+  volumenTotal,
+} from '../../src/engine/logros.js'
+
+const plano = (x) => x.replaceAll('\u00a0', ' ')
 
 function estadoBase(hoy = '2026-07-20') {
   const inicial = crearEstadoInicial({
-    apodo: 'Emilio', edad: 31, alturaCm: 178, pesoKg: 96.5, objetivo: 'ambos',
+    apodo: 'Noa', pesoKg: 96.5,
     experiencia: 'algo', pasosDia: 4000, diasEjercicioSemana: 2,
     diasPlanificados: [1, 3, 5], hoy,
   })
@@ -60,7 +70,7 @@ describe('metas de marca en ejercicio', () => {
   })
 })
 
-describe('meta de peso corporal (informativa, media de 7)', () => {
+describe('meta de peso corporal (informativa, sobre la media)', () => {
   it('funciona hacia abajo y hacia arriba sin juicio', () => {
     const e = estadoBase()
     e.cuerpo.pesos = [{ fecha: '2026-07-20', kg: 96 }]
@@ -78,10 +88,14 @@ describe('meta de peso corporal (informativa, media de 7)', () => {
     expect(estadoDeMeta(e, subir).cumplida).toBe(false)
   })
 
-  it('la media usa los últimos 7 registros', () => {
+  it('se mide sobre la media de la ventana elegida', () => {
     const e = estadoBase()
-    e.cuerpo.pesos = Array.from({ length: 10 }, (_, i) => ({ fecha: `2026-07-${10 + i}`, kg: i < 3 ? 100 : 91 }))
-    expect(pesoReferencia(e)).toBe(91)
+    e.cuerpo.pesos = Array.from({ length: 20 }, (_, i) => ({ fecha: `2026-07-${10 + i}`, kg: i < 10 ? 100 : 90 }))
+    expect(pesoReferencia(e)).toBe(92.9) // 14 días: 4 de 100 y 10 de 90
+    e.ajustes.ventanaPesoDias = 7
+    expect(pesoReferencia(e)).toBe(90)
+    e.cuerpo.pesos = []
+    expect(pesoReferencia(e)).toBeNull()
   })
 })
 
@@ -96,27 +110,70 @@ describe('meta de sesiones y la más cercana', () => {
 
     e.metas = [meta, metaMarca(41, 0)]
     expect(metaMasCercana(e).meta.id).toBe('m1') // 40/41 ≈ 97 % gana a 40 %
-    expect(nombreDeMeta(e, meta)).toBe('10 sesiones totales')
-    expect(nombreDeMeta(e, metaMarca(100))).toBe('Press banca a 100 kg')
+    expect(plano(nombreDeMeta(e, meta))).toBe('10 entrenos en total')
+    expect(plano(nombreDeMeta(e, metaMarca(100)))).toBe('Press banca: 100 kg')
+  })
+})
+
+describe('crear una meta', () => {
+  const plancha = { tipo: 'marca', ejercicioId: 'plancha' }
+
+  it('en dominadas o fondos se puede contar por repeticiones aunque luego haya lastre', () => {
+    let e = estadoBase()
+    const fondos = { ...metaMarca(15), ejercicioId: 'fondos', medida: 'reps' }
+    e = aplicar(e, { tipo: 'sesion_completada', hoy: '2026-07-20', sesion: sesionCon(0, 9, 'fondos') }).estado
+    e = aplicar(e, { tipo: 'sesion_completada', hoy: '2026-07-22', sesion: sesionCon(5, 6, 'fondos') }).estado
+    expect(estadoDeMeta(e, fondos)).toMatchObject({ actual: 9, pct: 60 })
+    expect(plano(nombreDeMeta(e, fondos))).toBe('Fondos: 15 reps')
+  })
+
+  it('cada medida se escribe con su unidad', () => {
+    const e = estadoBase()
+    expect(plano(fmtDeMeta(e, plancha, 90))).toBe('1:30')
+    expect(plano(fmtDeMeta(e, { tipo: 'peso' }, 80.5))).toBe('80,5 kg')
+    expect(fmtDeMeta(e, { tipo: 'sesiones' }, 1)).toBe('1 entreno')
+  })
+
+  it('sugiere un poco más de lo que ya haces, y para el peso no opina', () => {
+    let e = estadoBase()
+    expect(objetivoSugerido(e, metaMarca())).toBe(20) // sin historia
+    e = aplicar(e, { tipo: 'sesion_completada', hoy: '2026-07-20', sesion: sesionCon(47.5) }).estado
+    expect(objetivoSugerido(e, metaMarca())).toBe(52.5)
+    expect(objetivoSugerido(e, plancha)).toBe(15)
+    expect(objetivoSugerido(e, { tipo: 'sesiones' })).toBe(10)
+    expect(objetivoSugerido(e, { tipo: 'peso' })).toBe(96.5)
   })
 })
 
 describe('logros nuevos (tanda 2)', () => {
-  it('volumenTotal y ejerciciosDistintos solo cuentan series hechas', () => {
-    const e = estadoBase()
-    e.sesiones = [
-      { fecha: '2026-07-20', ejercicios: [{ ejercicioId: 'press-banca', series: [{ pesoKg: 100, reps: 10, hecha: true }, { pesoKg: 100, reps: 10, hecha: false }] }] },
-      { fecha: '2026-07-22', ejercicios: [{ ejercicioId: 'sentadilla', series: [{ pesoKg: 0, reps: 10, hecha: true }] }] },
-    ]
+  // El fallo de septiembre: estas cuentas pedían `hecha`, un campo que el
+  // motor NO guarda, y daban siempre cero. La prueba de entonces escribía las
+  // sesiones a mano con ese campo puesto y por eso pasaba.
+  it('cuentan lo que el motor guarda de verdad', () => {
+    let e = estadoBase()
+    e = aplicar(e, { tipo: 'sesion_completada', hoy: '2026-07-20', sesion: {
+      ...sesionCon(100, 10),
+      ejercicios: [
+        { ejercicioId: 'press-banca', series: [{ pesoKg: 100, reps: 10, hecha: true }, { pesoKg: 100, reps: 10, hecha: false }] },
+        { ejercicioId: 'flexiones', series: [{ pesoKg: 0, reps: 15, hecha: true }] },
+        { ejercicioId: 'fondos', series: [{ pesoKg: 0, reps: 5, hecha: true }] },
+        { ejercicioId: 'plancha', series: [{ pesoKg: 0, reps: 45, hecha: true }] },
+      ],
+    } }).estado
+    expect(e.sesiones[0].ejercicios[0].series).toEqual([{ pesoKg: 100, reps: 10 }])
     expect(volumenTotal(e)).toBe(1000)
-    expect(ejerciciosDistintos(e)).toBe(2)
+    expect(ejerciciosDistintos(e)).toBe(4)
+    expect(repeticionesSinPeso(e)).toBe(20) // ni los kilos ni los segundos son repeticiones
   })
 
   it('diez_toneladas, forjador, pacto_sellado y primera_meta se evalúan', () => {
     const e = estadoBase()
-    e.sesiones = [{ fecha: '2026-07-20', ejercicios: [{ ejercicioId: 'peso-muerto', series: [{ pesoKg: 400, reps: 25, hecha: true }] }] }]
+    e.sesiones = [{ fecha: '2026-07-20', ejercicios: [{ ejercicioId: 'peso-muerto', series: [{ pesoKg: 400, reps: 25 }] }] }]
     expect(evaluarLogros(e)).toContain('diez_toneladas')
     expect(evaluarLogros(e)).not.toContain('cien_toneladas')
+    expect(cuentaDeLogro(e, 'cien_toneladas')).toEqual({ llevas: 10000, meta: 100000 })
+    expect(cuentaDeLogro(e, 'diez_toneladas')).toEqual({ llevas: 10000, meta: 10000 })
+    expect(cuentaDeLogro(e, 'el_retorno')).toBeNull()
 
     e.ejercicios = [...e.ejercicios, { id: 'mi-ej', nombre: 'Mi ejercicio', grupo: 'core', medida: 'reps', personalizado: true }]
     e.pacto = { nombre: 'Javi', selladoEl: '2026-07-20' }
@@ -126,6 +183,17 @@ describe('logros nuevos (tanda 2)', () => {
     expect(ids).toContain('pacto_sellado')
     expect(ids).toContain('primera_meta')
     expect(ids).not.toContain('cinco_metas')
+  })
+
+  it('las metas de peso no dan logros: la báscula no da XP por ninguna puerta', () => {
+    const e = estadoBase()
+    const peso = (id) => ({ id, tipo: 'peso', objetivo: 90, inicial: 96, horizonte: 'largo', creadaEl: '2026-07-20', cumplidaEl: '2026-07-25' })
+    e.metas = ['a', 'b', 'c', 'd', 'e'].map(peso)
+    expect(evaluarLogros(e)).not.toContain('primera_meta')
+    expect(cuentaDeLogro(e, 'cinco_metas')).toEqual({ llevas: 0, meta: 5 })
+    e.metas.push({ ...metaMarca(50), cumplidaEl: '2026-07-25' })
+    expect(evaluarLogros(e)).toContain('primera_meta')
+    expect(evaluarLogros(e)).not.toContain('cinco_metas')
   })
 
   it('el motor cobra primera_meta con el siguiente evento tras sellar la meta', () => {

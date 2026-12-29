@@ -4,11 +4,8 @@ import { crearEstadoInicial, aplicar } from '../../src/engine/motor.js'
 
 function estadoBase(hoy = '2026-07-20') {
   const inicial = crearEstadoInicial({
-    apodo: 'Emilio',
-    edad: 31,
-    alturaCm: 178,
+    apodo: 'Noa',
     pesoKg: 96.5,
-    objetivo: 'ambos',
     experiencia: 'algo',
     pasosDia: 4000,
     diasEjercicioSemana: 2,
@@ -79,6 +76,9 @@ describe('detección de PRs al completar sesión', () => {
       ejercicioId: 'press-banca',
       nombre: 'Press banca',
       detalle: '62,5 kg × 5',
+      medida: 'peso_reps',
+      pesoKg: 62.5,
+      reps: 5,
     })
     const sesion = r.estado.sesiones[1]
     expect(sesion.prs).toEqual(['press-banca'])
@@ -118,20 +118,36 @@ describe('detección de PRs al completar sesión', () => {
     expect(r.resultados.some((x) => x.tipo === 'pr')).toBe(false)
   })
 
-  it('los ejercicios de solo reps o tiempo nunca generan PR', () => {
-    let e = estadoBase()
-    e = aplicar(e, {
-      tipo: 'sesion_completada',
-      hoy: '2026-07-20',
-      sesion: sesionCon([['flexiones', [[0, 10]]], ['plancha', [[0, 2]]]]),
-    }).estado
-    const r = aplicar(e, {
-      tipo: 'sesion_completada',
-      hoy: '2026-07-22',
-      sesion: sesionCon([['flexiones', [[0, 20]]], ['plancha', [[0, 5]]]]),
+  describe('entrenar sin pesas también tiene récords', () => {
+    function dosSesiones(primera, segunda) {
+      const e = aplicar(estadoBase(), {
+        tipo: 'sesion_completada', hoy: '2026-07-20', sesion: sesionCon(primera),
+      }).estado
+      const r = aplicar(e, { tipo: 'sesion_completada', hoy: '2026-07-22', sesion: sesionCon(segunda) })
+      return r.resultados.filter((x) => x.tipo === 'pr').map((x) => [x.ejercicioId, x.detalle])
+    }
+
+    it('más repeticiones o más segundos que nunca', () => {
+      expect(dosSesiones(
+        [['flexiones', [[0, 10], [0, 9]]], ['plancha', [[0, 30]]]],
+        [['flexiones', [[0, 9], [0, 11]]], ['plancha', [[0, 45]]]]
+      )).toEqual([['flexiones', '11 reps'], ['plancha', '45 s']])
     })
-    expect(r.resultados.some((x) => x.tipo === 'pr')).toBe(false)
-    expect(r.estado.progreso.contadores.prsTotales).toBe(0)
+
+    it('igualar no cuenta', () => {
+      expect(dosSesiones([['flexiones', [[0, 10]]]], [['flexiones', [[0, 10], [0, 10]]]])).toEqual([])
+    })
+
+    it('unos fondos sin lastre progresan en repeticiones, y el primer lastre es récord', () => {
+      expect(dosSesiones([['fondos', [[0, 8]]]], [['fondos', [[0, 10]]]])).toEqual([['fondos', '10 reps']])
+      expect(dosSesiones([['fondos', [[0, 8]]]], [['fondos', [[5, 6]]]])).toEqual([['fondos', '5 kg × 6']])
+      // si ya llevabas lastre, más repeticiones a pelo no es un récord
+      expect(dosSesiones([['fondos', [[10, 6]]]], [['fondos', [[0, 20]]]])).toEqual([])
+    })
+
+    it('el cardio no tiene récords: más minutos no es mejor', () => {
+      expect(dosSesiones([['cinta', [[0, 20]]]], [['cinta', [[0, 60]]]])).toEqual([])
+    })
   })
 
   it('máx 1 PR por ejercicio y sesión aunque varias series batan el récord', () => {

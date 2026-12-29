@@ -16,6 +16,14 @@ describe('robustez ante estados migrados o parciales', () => {
     expect(salida.baseline.pasosDia).toBe(4000)
   })
 
+  it('una recalibración con fecha futura (el reloj iba adelantado) no la congela hasta entonces', () => {
+    const estado = {
+      baseline: { pasosDia: 4000, historial: [], ultimaRecalibracion: '2027-06-01' },
+      pasos: [],
+    }
+    expect(recalibrarBaseline(estado, '2026-07-29').baseline.ultimaRecalibracion).toBe('2026-07-29')
+  })
+
   it('sin baseline utilizable la meta de pasos cae al valor por defecto', () => {
     expect(metaPasosDe({ baseline: { pasosDia: 0 }, ajustes: {} })).toBe(META_PASOS_DEFECTO)
     expect(metaPasosDe({ baseline: { pasosDia: null }, ajustes: {} })).toBe(META_PASOS_DEFECTO)

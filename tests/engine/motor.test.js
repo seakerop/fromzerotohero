@@ -6,19 +6,20 @@ import {
   statsActuales,
   calcularRacha,
   historicoEjercicio,
-  volumenSemanal,
   progresoEjercicio,
   pesosConMedia,
+  medidaEfectiva,
+  corregirSesion,
+  borrarRegistro,
+  reponerRegistro,
+  diasCamino,
 } from '../../src/engine/motor.js'
 import { EJERCICIOS_SEED } from '../../src/data/ejercicios.js'
 
 function respuestas(hoy = '2026-07-20', extra = {}) {
   return {
-    apodo: 'Emilio',
-    edad: 31,
-    alturaCm: 178,
+    apodo: 'Noa',
     pesoKg: 96.5,
-    objetivo: 'ambos',
     experiencia: 'algo',
     pasosDia: 4000,
     diasEjercicioSemana: 2,
@@ -60,10 +61,7 @@ describe('crearEstadoInicial', () => {
   it('crea el estado completo del contrato', () => {
     const e = crearEstadoInicial(respuestas())
     expect(e.version).toBe(1)
-    expect(e.perfil).toEqual({
-      apodo: 'Emilio', edad: 31, alturaCm: 178, objetivo: 'ambos',
-      experiencia: 'algo', creadoEl: '2026-07-20',
-    })
+    expect(e.perfil).toEqual({ apodo: 'Noa', experiencia: 'algo', creadoEl: '2026-07-20' })
     expect(e.baseline).toEqual({
       pasosDia: 4000,
       diasEjercicioSemana: 2,
@@ -94,15 +92,23 @@ describe('crearEstadoInicial', () => {
     expect(e.cuerpo.fotos).toEqual([])
   })
 
-  it('la biblioteca seed trae ~38 ejercicios y los 3 tipos de medida', () => {
+  it('la biblioteca seed trae ~38 ejercicios y los 4 tipos de medida', () => {
     expect(EJERCICIOS_SEED.length).toBeGreaterThanOrEqual(38)
     const medidas = new Set(EJERCICIOS_SEED.map((x) => x.medida))
-    expect(medidas).toEqual(new Set(['peso_reps', 'reps', 'tiempo']))
+    expect(medidas).toEqual(new Set(['peso_reps', 'reps', 'tiempo', 'segundos']))
     const ids = EJERCICIOS_SEED.map((x) => x.id)
     expect(new Set(ids).size).toBe(ids.length) // ids únicos
     for (const id of ['press-banca', 'sentadilla', 'peso-muerto', 'dominadas', 'plancha', 'hip-thrust']) {
       expect(ids).toContain(id)
     }
+  })
+
+  it('el peso es opcional: sin él no hay apunte ni punto de partida', () => {
+    const { pesoKg, ...sinPeso } = respuestas()
+    const e = crearEstadoInicial(sinPeso)
+    expect(e.cuerpo.pesos).toEqual([])
+    expect(e.baseline.pesoInicialKg).toBeNull()
+    expect(aplicar(e, { tipo: 'peso', fecha: '2026-07-21', kg: 80 }).estado.cuerpo.pesos).toEqual([{ fecha: '2026-07-21', kg: 80 }])
   })
 
   it('ordena y depura los días planificados', () => {
@@ -220,7 +226,8 @@ describe('selectores', () => {
       sesion: sesionCon([
         ['press-banca', [[60, 8], [60, 8]]],
         ['flexiones', [[0, 12]]],
-        ['plancha', [[0, 2]]],
+        ['plancha', [[0, 30]]],
+        ['cinta', [[0, 20]]],
       ]),
     }).estado
     e = aplicar(e, {
@@ -229,7 +236,8 @@ describe('selectores', () => {
       sesion: sesionCon([
         ['press-banca', [[62.5, 5], [60, 10]]],
         ['flexiones', [[0, 15]]],
-        ['plancha', [[0, 3]]],
+        ['plancha', [[0, 45]]],
+        ['cinta', [[0, 25]]],
       ]),
     }).estado
     return e
@@ -248,13 +256,13 @@ describe('selectores', () => {
     expect(h.mejorMinutos).toBeNull()
   })
 
-  it('historicoEjercicio con medidas reps y tiempo', () => {
+  it('historicoEjercicio con repeticiones, segundos y minutos', () => {
     const e = estadoConHistorial()
     const flex = historicoEjercicio(e, 'flexiones')
     expect(flex.mejorReps).toBe(15)
     expect(flex.mejorPesoKg).toBeNull()
-    const plancha = historicoEjercicio(e, 'plancha')
-    expect(plancha.mejorMinutos).toBe(3)
+    expect(historicoEjercicio(e, 'plancha')).toMatchObject({ mejorSegundos: 45, mejorMinutos: null })
+    expect(historicoEjercicio(e, 'cinta')).toMatchObject({ mejorMinutos: 25, mejorSegundos: null })
   })
 
   it('historicoEjercicio de un ejercicio nunca hecho', () => {
@@ -266,21 +274,37 @@ describe('selectores', () => {
       mejor1rmKg: null,
       mejorReps: null,
       mejorMinutos: null,
+      mejorSegundos: null,
       serie1rm: null,
     })
   })
 
-  it('volumenSemanal suma solo peso_reps, por semana ISO', () => {
-    let e = estadoConHistorial() // W30: 60×8 + 60×8 + 62,5×5 + 60×10 = 1872,5 kg
-    e = aplicar(e, {
-      tipo: 'sesion_completada',
-      hoy: '2026-07-27',
-      sesion: sesionCon([['press-banca', [[60, 8]]]]),
-    }).estado
-    expect(volumenSemanal(e)).toEqual([
-      { semana: '2026-W30', kg: 1872.5 },
-      { semana: '2026-W31', kg: 480 },
-    ])
+  it('un ejercicio con peso hecho siempre a pelo se cuenta por repeticiones', () => {
+    let e = estadoBase()
+    const fondos = (hoy, series) => {
+      e = aplicar(e, { tipo: 'sesion_completada', hoy, sesion: sesionCon([['fondos', series]]) }).estado
+    }
+    fondos('2026-07-20', [[0, 8], [0, 6]])
+    expect(medidaEfectiva(e, 'fondos')).toBe('reps')
+    expect(historicoEjercicio(e, 'fondos')).toMatchObject({ mejorReps: 8, mejorPesoKg: null, mejor1rmKg: null })
+    expect(progresoEjercicio(e, 'fondos')[0].mejorReps).toBe(8)
+    fondos('2026-07-22', [[5, 6]]) // primer lastre: pasa a contarse por peso
+    expect(medidaEfectiva(e, 'fondos')).toBe('peso_reps')
+    expect(historicoEjercicio(e, 'fondos')).toMatchObject({ mejorPesoKg: 5, mejorReps: null })
+  })
+
+  it('borrar un apunte equivocado no quita XP ni deja volver a cobrarlo', () => {
+    let e = aplicar(estadoConHistorial(), { tipo: 'peso', fecha: '2026-07-23', kg: 800 }).estado
+    const { xp } = e.progreso
+    const dias = diasCamino(e)
+    const antes = e.cuerpo.pesos
+    e = borrarRegistro(e, 'pesos', '2026-07-23')
+    expect(reponerRegistro(e, 'pesos', { fecha: '2026-07-23', kg: 800 }).cuerpo.pesos).toEqual(antes)
+    expect(e.cuerpo.pesos.some((p) => p.fecha === '2026-07-23')).toBe(false)
+    expect([e.progreso.xp, diasCamino(e)]).toEqual([xp, dias])
+    const corregido = aplicar(e, { tipo: 'peso', fecha: '2026-07-23', kg: 80 })
+    expect(corregido.resultados).toEqual([])
+    expect(corregido.estado.cuerpo.pesos.at(-1)).toEqual({ fecha: '2026-07-23', kg: 80 })
   })
 
   it('progresoEjercicio da la serie temporal por sesión', () => {
@@ -293,20 +317,51 @@ describe('selectores', () => {
       { fecha: '2026-07-20', mejorPesoKg: null, e1rmKg: null, mejorReps: 12 },
       { fecha: '2026-07-22', mejorPesoKg: null, e1rmKg: null, mejorReps: 15 },
     ])
-    expect(progresoEjercicio(e, 'plancha')[1].mejorMinutos).toBe(3)
+    expect(progresoEjercicio(e, 'plancha')[1].mejorSegundos).toBe(45)
+    expect(progresoEjercicio(e, 'cinta')[1].mejorMinutos).toBe(25)
   })
 
-  it('pesosConMedia: media móvil de los últimos 7 REGISTROS, null hasta tenerlos', () => {
+  it('pesosConMedia promedia por DÍAS: da igual cada cuánto te peses', () => {
     const e = estadoBase()
-    e.cuerpo.pesos = [100, 99, 98, 97, 96, 95, 94, 93].map((kg, i) => ({
-      fecha: `2026-08-${String(i + 1).padStart(2, '0')}`,
-      kg,
-    }))
-    const serie = pesosConMedia(e)
-    expect(serie[0]).toEqual({ fecha: '2026-08-01', kg: 100, media7: null })
-    expect(serie[5].media7).toBeNull()
-    expect(serie[6]).toEqual({ fecha: '2026-08-07', kg: 94, media7: 97 })
-    expect(serie[7]).toEqual({ fecha: '2026-08-08', kg: 93, media7: 96 })
+    e.cuerpo.pesos = [
+      { fecha: '2026-08-01', kg: 100 },
+      { fecha: '2026-08-08', kg: 98 },
+      { fecha: '2026-08-14', kg: 96 },
+      { fecha: '2026-08-15', kg: 95 },
+      { fecha: '2026-09-30', kg: 90 },
+    ]
+    expect(pesosConMedia(e, 7).map((p) => p.media)).toEqual([null, null, 97, 95.5, null])
+    expect(pesosConMedia(e, 14).map((p) => p.media)).toEqual([null, 99, 98, 96.3, null])
+    expect(pesosConMedia(e, 30).map((p) => p.media)).toEqual([null, 99, 98, 97.3, null])
+  })
+
+  it('la ventana del peso son 14 días salvo que elijas otra', () => {
+    const e = estadoBase()
+    e.cuerpo.pesos = [{ fecha: '2026-08-01', kg: 100 }, { fecha: '2026-08-11', kg: 98 }]
+    expect(pesosConMedia(e)[1].media).toBe(99)
+    e.ajustes.ventanaPesoDias = 7
+    expect(pesosConMedia(e)[1].media).toBeNull()
+    e.ajustes.ventanaPesoDias = 'mucho'
+    expect(pesosConMedia(e)[1].media).toBe(99)
+  })
+
+  it('corregirSesion arregla la historia y los récords sin tocar el XP', () => {
+    let e = estadoBase()
+    for (const [hoy, kg] of [['2026-07-20', 45], ['2026-07-22', 450]]) {
+      e = aplicar(e, { tipo: 'sesion_completada', hoy, sesion: sesionCon([['press-banca', [[kg, 8]]]]) }).estado
+    }
+    const xp = e.progreso.xp
+    expect(e.progreso.contadores.prsTotales).toBe(1)
+    const id = e.sesiones[1].id
+    const bien = corregirSesion(e, id, [{ ejercicioId: 'press-banca', series: [{ pesoKg: 45, reps: 8 }] }])
+    expect(historicoEjercicio(bien, 'press-banca').mejorPesoKg).toBe(45)
+    expect(bien.sesiones[1].prs).toEqual([])
+    expect(bien.progreso.contadores.prsTotales).toBe(0)
+    expect(bien.progreso.xp).toBe(xp)
+    expect(e.sesiones[1].ejercicios[0].series[0].pesoKg).toBe(450) // el original no se toca
+    // vaciarla o equivocarse de id no hace nada
+    expect(corregirSesion(e, id, []).sesiones[1].ejercicios).toHaveLength(1)
+    expect(corregirSesion(e, 'nada', [{ ejercicioId: 'x', series: [{ pesoKg: 1, reps: 1 }] }])).toEqual(e)
   })
 
   it('los reexports de la fachada funcionan', () => {

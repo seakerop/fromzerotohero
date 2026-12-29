@@ -26,7 +26,7 @@ export const XP_TABLA = {
 // 10.000 a propósito: el beneficio en salud se aplana ahí y una meta
 // inalcanzable desmotiva (los 10.000 vienen de un anuncio japonés de 1965).
 export const META_PASOS_DEFECTO = 8000
-export const TRAMOS_PASOS = 4
+const TRAMOS_PASOS = 4
 
 // Motivos canónicos del xpLog: texto corto de UI y a la vez clave de
 // deduplicación (el motor mira xpLog para no cobrar dos veces).
@@ -38,6 +38,7 @@ export const MOTIVOS = {
   MEDIDAS: 'Medidas registradas',
   FOTO: 'Foto de progreso',
   SEMANA_PERFECTA: 'Semana perfecta',
+  BORRADO: 'Entreno borrado', // en negativo: para que las sumas cuadren
 }
 
 export function xpSesion(numSeriesHechas) {

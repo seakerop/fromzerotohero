@@ -1,13 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { crearEstadoInicial, aplicar, statsActuales } from '../../src/engine/motor.js'
+import { crearEstadoInicial, aplicar, statsActuales, statsExactas } from '../../src/engine/motor.js'
 
 function estadoBase(hoy = '2026-07-20', extra = {}) {
   const inicial = crearEstadoInicial({
-    apodo: 'Emilio',
-    edad: 31,
-    alturaCm: 178,
+    apodo: 'Noa',
     pesoKg: 96.5,
-    objetivo: 'ambos',
     experiencia: 'algo',
     pasosDia: 4000,
     diasEjercicioSemana: 2,
@@ -45,25 +42,50 @@ describe('stats iniciales del onboarding', () => {
   })
 })
 
-describe('derivación desde contadores', () => {
-  it('fuerza = fuerza0 + floor(sesiones/2) + PRs', () => {
+describe('la curva', () => {
+  it('sube desde el primer entreno y cada vez más despacio', () => {
     const e = estadoBase()
-    e.progreso.contadores.sesionesTotales = 5
-    e.progreso.contadores.prsTotales = 2
-    expect(statsActuales(e).fuerza).toBe(12 + 2 + 2)
+    const fuerza = (sesiones, records) => {
+      e.progreso.contadores.sesionesTotales = sesiones
+      e.progreso.contadores.prsTotales = records
+      return statsExactas(e).fuerza
+    }
+    const cero = fuerza(0, 0)
+    const semana = fuerza(3, 2)
+    const medioAnio = fuerza(78, 60)
+    const unAnio = fuerza(156, 90)
+    expect(cero).toBe(12)
+    expect(semana - cero).toBeGreaterThan(1.5)
+    expect(medioAnio).toBeGreaterThan(50)
+    expect(medioAnio).toBeLessThan(65)
+    expect(unAnio).toBeGreaterThan(65)
+    expect(unAnio).toBeLessThan(80)
+    expect(unAnio - medioAnio).toBeLessThan(medioAnio - cero)
   })
 
-  it('resistencia = resistencia0 + floor(diasPasosSobreBaseline/5)', () => {
+  it('resistencia: días con la barra de pasos llena y días de cardio', () => {
     const e = estadoBase()
-    e.progreso.contadores.diasPasosSobreBaseline = 12
-    expect(statsActuales(e).resistencia).toBe(10 + 2)
+    e.progreso.contadores.diasPasosSobreBaseline = 20
+    const soloPasos = statsExactas(e).resistencia
+    expect(soloPasos).toBeGreaterThan(20)
+    e.sesiones = [
+      { fecha: '2026-07-20', ejercicios: [{ ejercicioId: 'cinta', series: [{ pesoKg: 0, reps: 20 }] }] },
+      { fecha: '2026-07-20', ejercicios: [{ ejercicioId: 'bici-estatica', series: [{ pesoKg: 0, reps: 20 }] }] },
+      { fecha: '2026-07-22', ejercicios: [{ ejercicioId: 'press-banca', series: [{ pesoKg: 60, reps: 8 }] }] },
+    ]
+    const conCardio = statsExactas(e).resistencia
+    e.sesiones = []
+    e.progreso.contadores.diasPasosSobreBaseline = 21 // dos cardios el mismo día = un día
+    expect(statsExactas(e).resistencia).toBeCloseTo(conCardio, 8)
   })
 
-  it('constancia = constancia0 + semanas perfectas + floor(rachaMejor/7)', () => {
+  it('constancia: semanas perfectas y mejor racha', () => {
     const e = estadoBase()
     e.progreso.contadores.semanasPerfectasClaves = ['2026-W28', '2026-W29', '2026-W30']
-    e.progreso.rachaMejor = 15
-    expect(statsActuales(e).constancia).toBe(10 + 3 + 2)
+    const tres = statsExactas(e).constancia
+    e.progreso.rachaMejor = 14
+    expect(statsExactas(e).constancia).toBeGreaterThan(tres)
+    expect(tres).toBeGreaterThan(17)
   })
 
   it('resistencia0 usa los pasos del onboarding, no el baseline recalibrado', () => {
@@ -72,13 +94,27 @@ describe('derivación desde contadores', () => {
     expect(statsActuales(e).resistencia).toBe(10)
   })
 
-  it('tope 99 en las tres stats', () => {
+  it('nunca pasa de 99', () => {
     const e = estadoBase()
-    e.progreso.contadores.sesionesTotales = 500
-    e.progreso.contadores.prsTotales = 200
+    e.progreso.contadores.sesionesTotales = 5000
+    e.progreso.contadores.prsTotales = 2000
     e.progreso.contadores.diasPasosSobreBaseline = 5000
-    e.progreso.contadores.semanasPerfectasClaves = Array.from({ length: 120 }, (_, i) => `w${i}`)
+    e.progreso.contadores.semanasPerfectasClaves = Array.from({ length: 520 }, (_, n) => `w${n}`)
     e.progreso.rachaMejor = 1000
-    expect(statsActuales(e)).toEqual({ fuerza: 99, resistencia: 99, constancia: 99 })
+    for (const v of Object.values(statsActuales(e))) {
+      expect(v).toBeGreaterThanOrEqual(98)
+      expect(v).toBeLessThanOrEqual(99)
+    }
+  })
+
+  it('con ancla sigue desde el valor que ya tenías', () => {
+    const e = estadoBase()
+    e.progreso.contadores.sesionesTotales = 40
+    e.progreso.contadores.prsTotales = 50
+    e.progreso.anclaStats = { fuerza: { valor: 82, puntos: 70 } }
+    expect(statsActuales(e).fuerza).toBe(82)
+    e.progreso.contadores.prsTotales = 80
+    expect(statsActuales(e).fuerza).toBeGreaterThan(82)
+    expect(statsActuales(e).fuerza).toBeLessThan(90)
   })
 })

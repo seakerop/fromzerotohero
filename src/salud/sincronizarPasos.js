@@ -6,9 +6,12 @@ import { claveDia, sumarDias } from '../engine/fechas.js'
 import { debeImportarPasos } from '../engine/pasosAuto.js'
 import { esNativo, pasosDelDia } from './salud.js'
 
-export async function sincronizarPasosSalud(estado, aplicarEvento) {
+// Recibe cómo leer el estado y no el estado: Salud tarda en contestar y
+// mientras tanto puedes haber apuntado algo a mano.
+export async function sincronizarPasosSalud(leerEstado, aplicarEvento) {
+  const estado = leerEstado()
   if (!esNativo() || !estado || !estado.perfil) return 0
-  if (!estado.ajustes || estado.ajustes.saludConectada !== true) return 0
+  if (estado.ajustes.saludConectada !== true) return 0
   const hoy = claveDia()
   let cambios = 0
   for (const fecha of [sumarDias(hoy, -1), hoy]) {
@@ -19,7 +22,7 @@ export async function sincronizarPasosSalud(estado, aplicarEvento) {
       pasos = null // Salud puede negarse sin avisar: se deja como está
     }
     if (pasos == null) continue
-    const existente = (estado.pasos || []).find((p) => p.fecha === fecha)
+    const existente = leerEstado().pasos.find((p) => p.fecha === fecha)
     if (!debeImportarPasos(existente, pasos)) continue
     aplicarEvento({ tipo: 'pasos', fecha, pasos, fuente: 'auto' })
     cambios += 1

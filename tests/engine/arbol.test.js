@@ -5,10 +5,7 @@ import { aplicar, crearEstadoInicial } from '../../src/engine/motor.js'
 
 const RESPUESTAS = {
   apodo: 'Test',
-  edad: 30,
-  alturaCm: 175,
   pesoKg: 85,
-  objetivo: 'ambos',
   experiencia: 'algo',
   pasosDia: 4500,
   diasEjercicioSemana: 2,
@@ -57,6 +54,11 @@ describe('diasDeAccion', () => {
     e.pasos.push({ fecha: '2026-07-21', pasos: 5000, fuente: 'manual' })
     e.sesiones.push({ id: 's1', fecha: '2026-07-22', ejercicios: [] })
     expect(diasDeAccion(e)).toBe(3)
+  })
+
+  it('el día en que se planta es el primero, aunque no apuntes nada', () => {
+    const { pesoKg, ...sinPeso } = RESPUESTAS
+    expect(diasDeAccion(crearEstadoInicial(sinPeso))).toBe(1)
   })
 })
 

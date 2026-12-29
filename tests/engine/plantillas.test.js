@@ -5,7 +5,6 @@ import {
   GUIA_NOVATO,
   PLANTILLAS,
   plantillasFiltradas,
-  plantillasPorDias,
 } from '../../src/data/plantillas-rutinas.js'
 
 describe('plantillas de rutinas para novatos', () => {
@@ -24,7 +23,7 @@ describe('plantillas de rutinas para novatos', () => {
     for (const dias of [2, 3, 4, 5]) {
       const opciones = plantillasFiltradas(dias, 'gym')
       expect(opciones.length).toBeGreaterThanOrEqual(2)
-      for (const p of plantillasPorDias(dias)) expect(p.dias.length).toBe(dias)
+      for (const p of PLANTILLAS.filter((x) => x.diasSemana === dias)) expect(p.dias.length).toBe(dias)
     }
   })
 

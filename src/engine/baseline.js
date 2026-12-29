@@ -14,8 +14,9 @@ const TOPE_SUBIDA = 1.15
 // no produce resultados ni XP.
 export function recalibrarBaseline(estado, hoy) {
   const b = estado.baseline
-  if (!b.ultimaRecalibracion) {
-    // Estados migrados/importados sin fecha: se ancla hoy y se evalúa en 7 días.
+  if (!b.ultimaRecalibracion || b.ultimaRecalibracion > hoy) {
+    // Sin fecha (estados importados) o con una que aún no ha llegado (el reloj
+    // iba adelantado): se ancla hoy y se evalúa en 7 días.
     b.ultimaRecalibracion = hoy
     return estado
   }

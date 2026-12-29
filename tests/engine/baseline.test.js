@@ -4,11 +4,8 @@ import { sumarDias } from '../../src/engine/fechas.js'
 
 function estadoBase(hoy = '2026-06-01') {
   const inicial = crearEstadoInicial({
-    apodo: 'Emilio',
-    edad: 31,
-    alturaCm: 178,
+    apodo: 'Noa',
     pesoKg: 96.5,
-    objetivo: 'ambos',
     experiencia: 'algo',
     pasosDia: 4000,
     diasEjercicioSemana: 2,

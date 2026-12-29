@@ -3,10 +3,7 @@ import { aplicar, borrarSesion, crearEstadoInicial, diasCamino } from '../../src
 
 const RESPUESTAS = {
   apodo: 'Test',
-  edad: 30,
-  alturaCm: 175,
   pesoKg: 85,
-  objetivo: 'ambos',
   experiencia: 'algo',
   pasosDia: 4500,
   diasEjercicioSemana: 2,
@@ -78,6 +75,17 @@ describe('borrarSesion', () => {
     const despues = borrarSesion(conSesion, conSesion.sesiones[0].id)
     expect(despues.sesiones).toHaveLength(0)
     expect(diasCamino(despues)).toBe(2) // la marca de agua se queda
+  })
+
+  it('tras borrar, las nuevas no repiten el id de ninguna', () => {
+    const entrena = (e) => aplicar(e, {
+      tipo: 'sesion_completada',
+      hoy: '2026-07-21',
+      sesion: { iniciadaEn: 1000, ejercicios: [{ ejercicioId: 'press-banca', series: [{ pesoKg: 40, reps: 8, hecha: true }] }] },
+    }).estado
+    let e = entrena(entrena(entrena(crearEstadoInicial(RESPUESTAS))))
+    e = entrena(borrarSesion(e, e.sesiones[0].id))
+    expect(new Set(e.sesiones.map((s) => s.id)).size).toBe(3)
   })
 
   it('con un id inexistente devuelve el estado intacto y no muta la entrada', () => {

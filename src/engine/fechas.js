@@ -26,10 +26,11 @@ function claveDesdeUTC(ms) {
 }
 
 // Clave del día con corte a las 04:00: una sesión a la 01:30 del martes
-// cuenta como lunes.
+// cuenta como lunes. Con la hora del reloj y no restando cuatro horas, que las
+// noches del cambio de hora son tres o cinco.
 export function claveDia(d = new Date()) {
-  const t = new Date(d.getTime() - 4 * 60 * 60 * 1000)
-  return `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`
+  const dia = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getHours() < 4 ? 1 : 0), 12)
+  return `${dia.getFullYear()}-${pad2(dia.getMonth() + 1)}-${pad2(dia.getDate())}`
 }
 
 // Semana ISO ('2026-W29'): lunes primer día; la semana 1 es la del primer jueves.
@@ -59,11 +60,31 @@ export function sumarDias(clave, n) {
   return claveDesdeUTC(aUTC(clave) + n * MS_DIA)
 }
 
-// Para UI: '21 jul' (es) o 'Jul 21' (en), según el idioma activo.
-const MESES_CORTOS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+// Lunes de la semana de esa clave.
+export function lunesDe(clave) {
+  return sumarDias(clave, -(diaISO(clave) - 1))
+}
 
-export function formatearFecha(clave) {
-  const { m, d } = partes(clave)
-  if (idioma() === 'en') return `${MESES_CORTOS_EN[m - 1]} ${d}`
-  return `${d} ${MESES_CORTOS[m - 1]}`
+// Para UI: '21 jul' (es) o 'Jul 21' (en), según el idioma activo. Lo que ya
+// queda lejos lleva el año: si no, «28 dic» sería ayer y también hace tres años.
+const MESES_CORTOS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const DIAS_SIN_ANIO = 300
+
+export function formatearFecha(clave, hoy = claveDia()) {
+  const { a, m, d } = partes(clave)
+  const lejos = Math.abs(diasEntre(clave, hoy)) > DIAS_SIN_ANIO
+  if (idioma() === 'en') return `${MESES_CORTOS_EN[m - 1]} ${d}${lejos ? `, ${a}` : ''}`
+  return `${d} ${MESES_CORTOS[m - 1]}${lejos ? ` ${a}` : ''}`
+}
+
+const enUTC = (clave, opciones) => new Date(aUTC(clave)).toLocaleDateString(idioma(), { ...opciones, timeZone: 'UTC' })
+
+// 'lun, 21 jul' / 'Mon, Jul 21'
+export function formatearFechaConDia(clave, hoy = claveDia()) {
+  return `${enUTC(clave, { weekday: 'short' })}, ${formatearFecha(clave, hoy)}`
+}
+
+// 'diciembre de 2026' / 'December 2026', a partir de '2026-12'.
+export function formatearMes(mes) {
+  return enUTC(`${mes}-01`, { month: 'long', year: 'numeric' })
 }

@@ -9,7 +9,7 @@ describe('catálogo de ejercicios', () => {
   const idsSeed = new Set(EJERCICIOS_SEED.map((e) => e.id))
   const grupos = new Set(GRUPOS.map((g) => g.id))
   const equipos = new Set(EQUIPAMIENTO.map((e) => e.id))
-  const medidas = new Set(['peso_reps', 'reps', 'tiempo'])
+  const medidas = new Set(['peso_reps', 'reps', 'tiempo', 'segundos'])
 
   it('ids únicos y campos válidos en todo el seed', () => {
     expect(idsSeed.size).toBe(EJERCICIOS_SEED.length)

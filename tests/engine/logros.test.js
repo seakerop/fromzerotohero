@@ -5,11 +5,8 @@ import { sumarDias } from '../../src/engine/fechas.js'
 
 function estadoBase(hoy = '2026-07-20', extra = {}) {
   const inicial = crearEstadoInicial({
-    apodo: 'Emilio',
-    edad: 31,
-    alturaCm: 178,
+    apodo: 'Noa',
     pesoKg: 96.5,
-    objetivo: 'ambos',
     experiencia: 'algo',
     pasosDia: 4000,
     diasEjercicioSemana: 2,
@@ -38,7 +35,7 @@ function idsDeLogros(resultados) {
 }
 
 describe('catálogo', () => {
-  it('tiene los 30 logros del contrato con XP exacto', () => {
+  it('tiene los 38 logros del contrato con XP exacto', () => {
     const esperado = {
       primer_paso: 25, cruzar_umbral: 30, diez_pruebas: 50, veinticinco_batallas: 75,
       cincuenta_gestas: 150, primera_semana: 30, mes_camino: 100, mas_fuerte: 40,
@@ -48,6 +45,8 @@ describe('catálogo', () => {
       estacion_entera: 90, vuelta_al_sol: 200, diez_toneladas: 70, cien_toneladas: 180,
       arsenal: 50, maestro_armas: 100, forjador: 25, pacto_sellado: 40,
       primera_meta: 50, cinco_metas: 100,
+      mil_repeticiones: 70, diez_mil_repeticiones: 180, doce_semanas: 120, caminante: 80,
+      cien_caminos: 150, doscientas_gestas: 200, quinientas_toneladas: 250, mas_alla: 200,
     }
     expect(LOGROS.map((l) => l.id)).toEqual(Object.keys(esperado))
     for (const l of LOGROS) {
@@ -67,7 +66,7 @@ describe('el XP del logro va DENTRO del resultado logro', () => {
   it('primer_paso: un único resultado de tipo logro, sin resultado xp aparte', () => {
     const hoy = '2026-07-20'
     const inicial = crearEstadoInicial({
-      apodo: 'Emilio', edad: 31, alturaCm: 178, pesoKg: 96.5, objetivo: 'ambos',
+      apodo: 'Noa', pesoKg: 96.5,
       experiencia: 'algo', pasosDia: 4000, diasEjercicioSemana: 2,
       diasPlanificados: [1, 3, 5], hoy,
     })

@@ -1,6 +1,7 @@
 // Biblioteca seed de ejercicios (CONTRACT.md §15). Ids en kebab-case estables.
 // Medidas: 'peso_reps' (kg × reps), 'reps' (solo repeticiones),
-// 'tiempo' (minutos, guardados en el campo reps de la serie).
+// 'tiempo' (minutos) y 'segundos' (aguantar una postura); ambos se guardan en
+// el campo reps de la serie.
 // `equipo` = material principal, para filtrar por lo que tienes disponible.
 
 export const GRUPOS = [
@@ -68,7 +69,7 @@ export const EJERCICIOS_SEED = [
   ej('hip-thrust', 'Hip thrust', 'gluteo', 'peso_reps', 'barra'),
   ej('patada-de-gluteo', 'Patada de glúteo', 'gluteo', 'peso_reps', 'polea'),
   // Core
-  ej('plancha', 'Plancha', 'core', 'tiempo', 'corporal'),
+  ej('plancha', 'Plancha', 'core', 'segundos', 'corporal'),
   ej('crunch-en-polea', 'Crunch en polea', 'core', 'peso_reps', 'polea'),
   ej('elevaciones-de-piernas', 'Elevaciones de piernas', 'core', 'reps', 'corporal'),
   ej('rueda-abdominal', 'Rueda abdominal', 'core', 'reps', 'corporal'),
@@ -128,7 +129,7 @@ export const EJERCICIOS_SEED = [
   ej('patada-triceps', 'Patada de tríceps', 'triceps', 'peso_reps', 'mancuerna'),
   ej('curl-muneca', 'Curl de muñeca', 'antebrazo', 'peso_reps', 'barra'),
   ej('paseo-granjero', 'Paseo del granjero (farmer walk)', 'antebrazo', 'peso_reps', 'mancuerna'),
-  ej('dead-hang', 'Colgarse de la barra (dead hang)', 'antebrazo', 'tiempo', 'corporal'),
+  ej('dead-hang', 'Colgarse de la barra (dead hang)', 'antebrazo', 'segundos', 'corporal'),
   ej('sentadilla-frontal', 'Sentadilla frontal', 'pierna', 'peso_reps', 'barra'),
   ej('sentadilla-hack', 'Sentadilla hack', 'pierna', 'peso_reps', 'maquina'),
   ej('step-up', 'Step-up al cajón', 'pierna', 'peso_reps', 'mancuerna'),
@@ -141,11 +142,11 @@ export const EJERCICIOS_SEED = [
   ej('empuje-trineo', 'Empuje de trineo (sled)', 'pierna', 'peso_reps', 'maquina'),
   ej('thrusters', 'Thrusters', 'pierna', 'peso_reps', 'barra'),
   ej('kettlebell-swing', 'Kettlebell swing', 'gluteo', 'peso_reps', 'mancuerna'),
-  ej('plancha-lateral', 'Plancha lateral', 'core', 'tiempo', 'corporal'),
+  ej('plancha-lateral', 'Plancha lateral', 'core', 'segundos', 'corporal'),
   ej('giro-ruso', 'Giro ruso (russian twist)', 'core', 'reps', 'corporal'),
   ej('press-pallof', 'Press Pallof', 'core', 'peso_reps', 'polea'),
   ej('dead-bug', 'Dead bug', 'core', 'reps', 'corporal'),
-  ej('hollow-hold', 'Hollow hold', 'core', 'tiempo', 'corporal'),
+  ej('hollow-hold', 'Hollow hold', 'core', 'segundos', 'corporal'),
   ej('elevaciones-colgado', 'Elevaciones de piernas colgado', 'core', 'reps', 'corporal'),
   ej('ski-erg', 'Ski erg', 'cardio', 'tiempo', 'maquina'),
   ej('assault-bike', 'Assault bike', 'cardio', 'tiempo', 'maquina'),
