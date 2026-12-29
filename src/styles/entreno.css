@@ -1,312 +1,314 @@
-/* FromZeroToHero — estilos del módulo rutinas (.rut-) y modo entreno (.ent-) */
+/* FromZeroToHero — ejercicios, Rutinas y Entreno */
 
-/* ---------- Rutinas: comunes ---------- */
-.rut-titulo { font-size: 26px; margin: 2px 0 4px; }
-.rut-intro { margin-bottom: 14px; font-size: 14px; }
-.rut-volver { margin: -4px 0 8px -12px; }
-.rut-boton-ancho { width: 100%; margin-top: 10px; min-height: 48px; }
-.rut-vacio { margin: 10px 0; text-align: center; font-size: 14px; }
-.rut-autosave { font-size: 13px; margin: 6px 2px 0; }
-.rut-listo { margin-top: 16px; }
-.rut-borrar-enlace {
-  display: block;
-  width: 100%;
-  margin-top: 18px;
-  padding: 10px;
-  text-align: center;
-  font-size: 14px;
-  color: var(--rojo);
-  opacity: 0.75;
-}
-.rut-borrar-enlace:active { opacity: 1; }
-.rut-vacio-panel { text-align: center; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-
-.rut-dia {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 56px;
-  padding: 12px 14px;
-  margin-bottom: 10px;
-  background: var(--panel);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  text-align: left;
-  box-shadow: var(--sombra);
-  transition: transform 0.06s ease;
-}
-.rut-dia:active { transform: scale(0.98); border-color: var(--oro); }
-.rut-dia-nombre { font-weight: 700; font-size: 16px; }
-.rut-dia-meta { flex-shrink: 0; font-size: 13px; }
-
-/* ---------- Rutinas: editor de día ---------- */
-.rut-ejercicio { margin-bottom: 10px; }
-.rut-ejercicio-cab {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.rut-ejercicio-nombre { font-weight: 700; }
-.rut-ejercicio-titular { flex: 1; min-width: 0; }
-
-/* Miniatura del dibujo del ejercicio: siempre visible, sutil */
+/* ---------- Dibujos de los ejercicios ---------- */
 .mini-ej {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: block;
+  overflow: hidden;
   border-radius: 10px;
   border: 1px solid var(--borde);
   background: #0c0e13;
-  object-fit: cover;
-  flex-shrink: 0;
-  align-self: center;
 }
-.mini-ej-chica { width: 32px; height: 32px; border-radius: 8px; }
-.tira-minis { display: flex; flex-wrap: wrap; gap: 4px; }
-.rut-dia-izq {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 7px;
-  min-width: 0;
-  text-align: left;
+.mini-ej img { width: 100%; height: 100%; object-fit: cover; }
+.mini-ej-inicial {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-family: var(--fuente-titulo);
+  font-size: 20px;
+  text-transform: uppercase;
+  color: var(--oro);
 }
-/* Fila de día en la rutina: abrir + reordenar + borrar sin entrar */
-.rut-dia-fila { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
-.rut-dia-fila .rut-dia { flex: 1; min-width: 0; margin-bottom: 0; }
-.rut-dia-acciones { display: flex; flex-direction: column; justify-content: center; gap: 6px; flex-shrink: 0; }
-.rut-dia-acciones .ent-mover-btn { min-height: 36px; min-width: 44px; }
-.rut-dia-acciones .rut-quitar { min-height: 36px; }
-
-/* Acciones del ejercicio en el editor de día: en fila propia si no caben */
-.rut-ejercicio-cab { flex-wrap: wrap; }
-.rut-ejercicio-acciones {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-/* En el entreno, las acciones van SIEMPRE en su propia fila: nada se monta */
-.ent-acciones { flex-basis: 100%; justify-content: flex-end; }
-.rut-quitar {
-  min-width: 44px;
-  min-height: 44px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  border: 1px solid var(--borde);
-  background: var(--panel-2);
-  color: var(--texto-suave);
+.mini-ej-chica { width: 33px; height: 33px; border-radius: 8px; }
+.mini-ej-chica .mini-ej-inicial { font-size: 15px; }
+.mini-ej-resto {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--texto-suave);
 }
-.rut-quitar:active { border-color: var(--rojo); color: var(--rojo); }
-.rut-objetivos { display: flex; flex-direction: column; gap: 8px; }
-.rut-objetivo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.rut-objetivo-etiqueta { font-size: 14px; color: var(--texto-suave); font-weight: 600; }
+.tira-minis { display: flex; flex-wrap: wrap; gap: 4px; }
+.tira-minis:empty { display: none; }
 
-/* ---------- Rutinas: formularios y modales ---------- */
-.rut-form { display: flex; flex-direction: column; }
-.rut-form .etiqueta { margin-top: 12px; }
-.rut-form .etiqueta:first-child { margin-top: 0; }
-.rut-form .btn { margin-top: 18px; }
-.rut-modal-botones { margin-top: 16px; justify-content: flex-end; }
-.rut-modal-botones .btn { min-width: 110px; }
+/* Botón redondo y discreto: técnica, estadísticas, más opciones */
+.rut-info {
+  width: 40px;
+  height: 44px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: var(--texto-suave);
+}
+.rut-info:active { color: var(--oro); background: var(--panel-2); }
 
-/* ---------- Selector / buscador de ejercicios ---------- */
-.rut-picker { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.rut-chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  -webkit-overflow-scrolling: touch;
-}
-.rut-chips .chip { flex-shrink: 0; min-height: 44px; }
-.rut-picker-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 46vh;
-  overflow-y: auto;
-}
-.rut-picker-item { display: flex; align-items: stretch; gap: 8px; }
-.rut-picker-elegir {
+/* ---------- Un ejercicio en una lista ---------- */
+.filaej { display: flex; align-items: center; min-height: 60px; }
+.filaej + .filaej { border-top: 1px solid rgba(53, 49, 74, 0.6); }
+.filaej-cuerpo {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
-  min-height: 52px;
-  padding: 8px 12px;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
   text-align: left;
-  background: var(--panel-2);
-  border: 1px solid var(--borde);
-  border-radius: 12px;
 }
-button.rut-picker-elegir:active { border-color: var(--oro); transform: scale(0.99); }
-.rut-picker-nombre { font-weight: 600; }
-.rut-picker-meta { font-size: 12.5px; }
+button.filaej-cuerpo:active .filaej-nombre { color: var(--oro-claro); }
+.filaej-texto { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.filaej-nombre { font-weight: 600; line-height: 1.3; }
+.filaej-detalle { font-size: 13px; }
 
-/* ---------- Entreno: selección de día ---------- */
-.ent-rutina-bloque { margin-bottom: 4px; }
-.ent-dia-btn {
+/* ---------- Buscador de ejercicios ---------- */
+.selej { margin-top: 12px; }
+/* Siempre igual de alta: si encogiera con cada letra, la lista bailaría. */
+.modal .selej { min-height: calc(86dvh - 97px); margin-top: 0; }
+.selej-buscar { position: relative; display: block; margin-bottom: 10px; }
+.selej-buscar svg { position: absolute; left: 13px; top: 14px; color: var(--texto-suave); pointer-events: none; }
+.selej-buscar .input { padding-left: 40px; }
+.rut-form { display: flex; flex-direction: column; }
+.rut-form .etiqueta:not(:first-child) { margin-top: 14px; }
+.rut-form .btn { margin-top: 18px; }
+.rut-form .btn + .btn { margin-top: 6px; }
+
+/* ---------- Rutinas ---------- */
+.rut-boton-ancho { width: 100%; margin-top: 10px; min-height: 48px; }
+.rut-vacio { margin: 14px 0; text-align: center; font-size: 14.5px; }
+.rut-autosave { margin-top: 12px; text-align: center; font-size: 13px; }
+.rut-listo { margin-top: 18px; }
+.rut-nombre { font-weight: 700; font-size: 17px; }
+.rut-borrar { display: block; margin: 6px auto 0; padding: 12px 20px; font-size: 14px; color: var(--rojo); opacity: 0.8; }
+
+.rut-tarjeta { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; text-align: left; }
+.rut-tarjeta:active { border-color: var(--oro); }
+.rut-tarjeta-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rut-tarjeta-cab svg { color: var(--texto-suave); }
+.rut-tarjeta-nombre { font-family: var(--fuente-titulo); font-size: 18px; }
+.rut-tarjeta-dia { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; }
+
+/* Un día para elegir o abrir */
+.dia-fila {
   width: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-height: 64px;
-  padding: 12px 16px;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+.dia-fila:active { border-color: var(--oro); }
+.dia-fila > svg { flex-shrink: 0; color: var(--texto-suave); }
+.dia-fila-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.dia-nombre { font-weight: 700; font-size: 16.5px; line-height: 1.25; }
+.dia-nombre-grande { font-family: var(--fuente-titulo); font-size: 21px; }
+.dia-meta { font-size: 13.5px; }
+.dia-libre { border-style: dashed; }
+.dia-toca { display: flex; flex-direction: column; gap: 10px; }
+.dia-toca .btn { margin-top: 4px; }
+
+/* Días de una rutina: abrir a la izquierda, ordenar y borrar a la derecha */
+.rut-dia {
+  display: flex;
   margin-bottom: 10px;
   background: var(--panel);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  text-align: left;
-  box-shadow: var(--sombra);
-  transition: transform 0.06s ease;
 }
-.ent-dia-btn:active { transform: scale(0.98); border-color: var(--oro); }
-.ent-dia-nombre { font-weight: 700; font-size: 18px; }
-.ent-dia-libre { border-style: dashed; }
-
-/* ---------- Entreno: sesión activa ---------- */
-.ent-cabecera {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.ent-titulo { font-size: 24px; }
-.ent-ejercicio { margin-bottom: 12px; }
-.ent-ejercicio-cab {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 6px;
-}
-.ent-ejercicio-nombre { font-size: 18px; flex: 1; min-width: 0; }
-.ent-objetivo {
-  font-size: 13px;
-  color: var(--texto-suave);
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-  padding: 2px 10px;
-  white-space: nowrap;
-}
-.ent-ultima { font-size: 14.5px; margin-bottom: 2px; }
-.ent-mejor { font-size: 13px; margin-bottom: 4px; }
-
-.ent-series { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.ent-serie {
-  display: flex;
-  align-items: stretch;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 12px;
-  border: 1px solid transparent;
-  background: rgba(0, 0, 0, 0.12);
-}
-.ent-serie-hecha { border-color: rgba(74, 222, 128, 0.35); background: rgba(74, 222, 128, 0.06); }
-.ent-serie-num {
-  align-self: center;
-  flex-shrink: 0;
-  width: 24px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--texto-suave);
-}
-.ent-serie-steppers {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-}
-.ent-check {
-  flex-shrink: 0;
-  width: 64px;
-  min-height: 56px;
-  align-self: stretch;
-  border-radius: 12px;
-  border: 2px solid var(--borde);
-  background: var(--panel-2);
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--texto-suave);
+.rut-dia-abrir { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding: 12px 8px 12px 14px; text-align: left; }
+.rut-dia .ordenar { flex-direction: column; justify-content: center; gap: 2px; padding: 4px; border-left: 1px solid var(--borde); }
+.ordenar { display: flex; gap: 8px; }
+.ordenar button {
+  min-width: 46px;
+  min-height: 38px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
+  border-radius: 10px;
+  color: var(--texto-suave);
 }
-.ent-check:active { transform: scale(0.95); }
-.ent-check-hecha {
-  background: rgba(74, 222, 128, 0.18);
-  border-color: var(--verde);
-  color: var(--verde);
-}
+.ordenar button:active { background: var(--panel-2); color: var(--texto); }
+.ordenar button:disabled { opacity: 0.25; }
+.ordenar .ordenar-quitar:active { color: var(--rojo); }
 
-.ent-btn-serie { width: 100%; margin-top: 10px; min-height: 48px; }
-.ent-btn-anadir { width: 100%; min-height: 52px; margin-bottom: 14px; }
-.ent-btn-terminar { margin-bottom: 8px; }
-.ent-btn-descartar { width: 100%; min-height: 48px; color: var(--rojo); }
-.ent-hueco-banner { height: 100px; }
+/* Editor de día: cada ejercicio con su objetivo */
+.obj { padding: 0; }
+.obj + .obj:not(.panel) { border-top: 1px solid rgba(53, 49, 74, 0.6); }
+.obj.panel { margin: 8px -6px; padding: 4px 10px 8px; }
+.obj .ordenar { justify-content: flex-end; margin-top: 8px; border-top: 1px solid var(--borde); padding-top: 6px; }
+.obj .ordenar button { min-height: 42px; }
+.obj-mandos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-top: 8px; }
+.obj-mandos .stepper { gap: 2px; }
+.obj-mandos .stepper-btn { width: 44px; min-width: 44px; height: 44px; }
+.obj-mandos .stepper-valor { min-width: 0; }
+.obj-nota { margin-top: 10px; font-size: 13px; }
 
-/* ---------- Entreno: pantalla de recompensas ---------- */
-.ent-recompensa { text-align: center; padding-top: 30px; }
-.ent-recompensa-icono { font-size: 64px; margin-bottom: 6px; }
-.ent-recompensa-titulo { font-size: 26px; margin-bottom: 2px; }
-.ent-xp-total {
-  font-size: 42px;
-  font-weight: 800;
-  color: var(--oro-claro);
-  margin: 14px 0 4px;
-  text-shadow: 0 0 22px rgba(217, 164, 65, 0.45);
-}
-.ent-resumen-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 14px 0;
-}
-.ent-resumen-dato { display: flex; flex-direction: column; gap: 2px; padding: 10px 6px; }
-.ent-resumen-cifra { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.ent-resumen-dato .texto-suave { font-size: 12px; }
-.ent-premios {
+/* Recomendadas */
+.rut-guia { margin: 14px 0; padding: 4px 14px; }
+.rut-guia ul { margin: 0 0 10px; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--texto-suave); }
+.pl { margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14.5px; }
+.pl-nombre { font-family: var(--fuente-titulo); font-size: 20px; }
+.pl-dia { padding: 2px 12px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.18); }
+.pl-dia-cab { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; font-size: 14.5px; }
+.pl-dia-cab .texto-suave { font-size: 13px; }
+
+/* ---------- Entreno: sesión en curso ---------- */
+.ses { padding-top: 0; }
+.ses-cab {
+  position: sticky;
+  top: 0;
+  z-index: 20;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 18px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -16px 12px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+  background: rgba(14, 14, 26, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.ses-titulo { min-width: 0; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ses-datos { flex-shrink: 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ses-crono { color: var(--texto); font-weight: 600; }
+.ses-barra { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--borde); }
+.ses-barra div {
+  height: 100%;
+  background: linear-gradient(90deg, var(--bosque), var(--bosque-claro));
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+
+.ses-ej { scroll-margin-top: calc(64px + env(safe-area-inset-top, 0px)); margin-bottom: 8px; }
+.ses-ej.panel { margin: 4px 0 12px; }
+
+.ses-plegado {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
   text-align: left;
-}
-.ent-premio {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
   background: var(--panel);
   border: 1px solid var(--borde);
-  border-radius: 12px;
-  padding: 10px 12px;
-  font-size: 14.5px;
+  border-radius: var(--radio);
 }
-.ent-premio > span:first-child { font-size: 20px; line-height: 1.2; }
-.ent-premio-pr { border-color: var(--oro); }
-.ent-premio-logro { border-color: var(--oro); background: rgba(217, 164, 65, 0.08); }
-.ent-premio-nivel { border-color: var(--oro-claro); background: rgba(240, 200, 110, 0.1); }
+.ses-plegado:active { border-color: var(--oro); }
+.ses-plegado-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ses-plegado-nombre { font-weight: 600; line-height: 1.3; }
+.ses-plegado-detalle { font-size: 13px; }
+.ses-plegado-cuenta { font-size: 14px; font-variant-numeric: tabular-nums; }
+.ses-plegado-ok { color: var(--verde); }
+.ses-completo { background: none; }
+.ses-completo .mini-ej { opacity: 0.6; }
 
-/* ---------- Temporizador de descanso (banner fijo sobre la TabBar) ---------- */
+.ses-cab-ej { display: flex; gap: 14px; }
+.ses-cab-ej > div { flex: 1; min-width: 0; }
+.ses-cab-ej .mini-ej { width: 78px; height: 78px; }
+.ses-nombre { font-size: 18.5px; line-height: 1.25; }
+.ses-botones { display: flex; margin: 2px 0 0 -10px; }
+.ses-nota {
+  margin-top: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  white-space: pre-line;
+  border-left: 2px solid var(--acero-claro);
+  background: rgba(95, 127, 217, 0.08);
+}
+.ses-ultima { margin-top: 10px; font-size: 14.5px; }
+.ses-propuesta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px 8px 8px 12px;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--bosque-claro);
+  background: rgba(74, 154, 109, 0.1);
+  border-radius: 10px;
+}
+.ses-propuesta .btn { flex-shrink: 0; padding: 6px 14px; min-height: 40px; border-color: var(--bosque); color: var(--texto); }
+
+/* Las series: una línea cada una y la que toca, con los mandos grandes */
+.series { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.serie { display: flex; align-items: center; min-height: 48px; border-radius: 12px; background: rgba(0, 0, 0, 0.16); }
+.serie-texto {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.serie-num { width: 40px; flex-shrink: 0; text-align: center; font-size: 13px; color: var(--texto-suave); }
+.serie-check {
+  width: 44px;
+  height: 36px;
+  margin-right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1.5px solid var(--borde);
+  color: transparent;
+}
+.serie-hecha { background: rgba(74, 222, 128, 0.07); }
+.serie-hecha .serie-check { color: var(--verde); border-color: rgba(74, 222, 128, 0.45); background: rgba(74, 222, 128, 0.12); }
+
+.serie-actual { padding: 8px 10px 10px; border-radius: 12px; border: 1px solid rgba(217, 164, 65, 0.4); background: rgba(217, 164, 65, 0.06); }
+.serie-actual-titulo { margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--oro-claro); }
+.serie-actual-cuerpo { display: flex; gap: 10px; }
+.mandos { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.serie-listo {
+  width: clamp(56px, 18vw, 72px);
+  min-height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 1px solid var(--verde);
+  background: rgba(74, 222, 128, 0.16);
+  color: var(--verde);
+}
+.serie-listo:active { background: rgba(74, 222, 128, 0.32); }
+
+.ses-pie { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
+.ses-pie .btn { min-height: 42px; padding: 6px 18px; font-size: 14.5px; }
+.ses-final { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; text-align: center; }
+
+/* ---------- Entreno: resumen ---------- */
+.res { text-align: center; }
+.res > svg { display: block; margin: 0 auto; }
+.res-titulo { margin-top: 12px; font-size: 27px; }
+.res-xp { margin-top: 6px; font-size: 40px; font-weight: 800; color: var(--oro-claro); font-variant-numeric: tabular-nums; }
+.res-desglose { font-size: 13.5px; }
+.res-tope { margin-top: 14px; }
+.res-nivel { margin-top: 12px; }
+.res-nivel p { margin-bottom: 6px; font-size: 14px; font-weight: 700; color: var(--oro-claro); }
+.res-nivel .barraxp-relleno { transition-duration: 1.1s; }
+.res .cifras { margin-top: 16px; }
+.res-mas { margin-top: 12px; font-size: 14.5px; color: var(--bosque-claro); }
+.res-lista { list-style: none; margin: 16px 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.res-lista li { display: flex; gap: 12px; padding: 11px 13px; font-size: 14.5px; border-radius: var(--radio); border: 1px solid var(--borde); background: var(--panel); }
+.res-lista small { display: block; font-size: 13px; }
+.res-lista .res-destacado { border-color: rgba(217, 164, 65, 0.55); background: rgba(217, 164, 65, 0.07); }
+.res .btn-primario { margin-top: 18px; }
+
+/* ---------- Descanso entre series ---------- */
 .ent-tempo {
   position: fixed;
   left: 10px;
@@ -315,89 +317,19 @@ button.rut-picker-elegir:active { border-color: var(--oro); transform: scale(0.9
   z-index: 60;
   max-width: 500px;
   margin: 0 auto;
-  background: var(--panel-2);
+  overflow: hidden;
   border: 1px solid var(--oro);
   border-radius: var(--radio);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
-  overflow: hidden;
-}
-.ent-tempo-barra { height: 4px; background: var(--panel); }
-.ent-tempo-barra-relleno {
-  height: 100%;
-  background: linear-gradient(90deg, var(--oro), var(--oro-claro));
-  transition: width 0.25s linear;
-}
-.ent-tempo-fila { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
-.ent-tempo-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.ent-tempo-etiqueta {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--texto-suave);
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ent-tempo-cuenta {
-  font-size: 32px;
-  font-weight: 800;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-  color: var(--oro-claro);
-}
-.ent-tempo-btn { min-height: 48px; min-width: 74px; flex-shrink: 0; font-size: 15px; }
-
-/* Rutinas recomendadas (novatos) */
-.rut-guia { margin-bottom: 12px; }
-.rut-guia-titulo {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--oro);
-  margin-bottom: 8px;
-}
-.rut-guia-lista { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 13.5px; color: var(--texto-suave); }
-.rut-chips-dias { margin-bottom: 12px; }
-.rut-plantilla { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
-.rut-plantilla-nombre { font-size: 18px; }
-.rut-plantilla-resumen { font-size: 14px; margin: -4px 0 0; }
-.rut-plantilla-porque { font-size: 14px; line-height: 1.5; }
-.rut-pl-dia { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: var(--panel-2); border-radius: 10px; font-size: 13.5px; }
-.rut-pl-ejercicios { font-size: 12.5px; line-height: 1.5; }
-.rut-plantilla-consejo { font-size: 13px; margin: 0; }
-
-/* Botón de ficha de técnica */
-.rut-info {
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: 50%;
-  font-size: 17px;
-  color: var(--texto-suave);
-  flex-shrink: 0;
-}
-.rut-info:active { color: var(--oro); }
-
-/* Reordenar ejercicios y registrar el ayer */
-.ent-mover { display: inline-flex; gap: 4px; flex-shrink: 0; }
-.ent-mover-btn {
-  min-width: 42px;
-  min-height: 42px;
-  border-radius: 10px;
-  border: 1px solid var(--borde);
   background: var(--panel-2);
-  font-size: 17px;
-  font-weight: 700;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
 }
-.ent-mover-btn:disabled { opacity: 0.3; }
-.ent-chip-ayer { margin-bottom: 10px; }
-.ent-ayer-nota { font-size: 13px; margin: -4px 0 10px; }
-.ent-ayer-banner {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: var(--radio);
-  border: 1px solid rgba(96, 165, 250, 0.4);
-  background: rgba(96, 165, 250, 0.08);
-  font-size: 14px;
-}
+.ent-tempo-fin { border-color: var(--verde); }
+.ent-tempo-barra { height: 4px; background: var(--panel); }
+.ent-tempo-barra-relleno { height: 100%; background: linear-gradient(90deg, var(--oro), var(--oro-claro)); transform-origin: left; transition: transform 0.25s linear; }
+.ent-tempo-fila { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; }
+.ent-tempo-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ent-tempo-etiqueta { font-size: 13px; color: var(--texto-suave); }
+.ent-tempo-cuenta { font-size: 28px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--oro-claro); }
+.ent-tempo-btn { min-height: 46px; padding: 8px 14px; flex-shrink: 0; font-size: 15px; }
+/* Hueco para que el descanso no tape el final de la página */
+.app-descansando .app-contenido { padding-bottom: calc(var(--alto-tabbar) + 84px); }
