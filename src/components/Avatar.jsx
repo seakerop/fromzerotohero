@@ -1,4 +1,6 @@
 import { etapaArbol } from '../data/arbol.js'
+import { nombreEtapaArbol } from '../i18n/catalogo.js'
+import { t } from '../i18n/idioma.js'
 
 // El Árbol del Héroe — estilo "orgánico silueta" (dirección C, elegida por el
 // usuario) + ESTACIONES REALES: el mes del calendario viste al árbol
@@ -491,7 +493,7 @@ export default function Avatar({ dias = 0, tam = 120, mes }) {
   const idBase = `av-${d}-${mesReal}`
   return (
     <svg viewBox="0 0 120 120" width={tam} height={tam} role="img"
-      aria-label={`Tu árbol: ${etapa.nombre} · día ${d} · ${estacion}`}>
+      aria-label={`${t('Tu árbol', 'Your tree')}: ${nombreEtapaArbol(etapa)}`}>
       <defs>
         <radialGradient id={`${idBase}-cielo`} cx="50%" cy="30%" r="80%">
           <stop offset="0%" stopColor={pal.cielo} />

@@ -1,16 +1,10 @@
 import Modal from './Modal.jsx'
-import { t } from '../i18n/idioma.js'
 import { fichaDe, nombreEjercicio, nombreGrupo } from '../i18n/catalogo.js'
+import { nombreMedida } from '../i18n/formato.js'
+import { t } from '../i18n/idioma.js'
 
-const nombreMedida = (medida) => ({
-  peso_reps: t('peso × reps', 'weight × reps'),
-  reps: t('solo reps', 'reps only'),
-  tiempo: t('tiempo (min)', 'time (min)'),
-}[medida] || medida)
-
-// Ficha de técnica de un ejercicio: músculos, claves y error típico.
-export default function FichaEjercicio({ ejercicio, abierto, onCerrar }) {
-  if (!abierto || !ejercicio) return null
+// Ficha de técnica de un ejercicio: dibujo, músculos, claves y error típico.
+export default function FichaEjercicio({ ejercicio, onCerrar }) {
   const ficha = fichaDe(ejercicio.id)
 
   return (
@@ -22,18 +16,14 @@ export default function FichaEjercicio({ ejercicio, abierto, onCerrar }) {
         {ficha ? (
           <>
             <img
-              key={ejercicio.id}
               className="fej-dibujo"
               src={`img/ejercicios/${ejercicio.id}.webp`}
               alt=""
-              loading="lazy"
               onError={(e) => { e.currentTarget.style.display = 'none' }}
             />
             <p className="fej-musculos"><strong className="oro">{t('Trabaja:', 'Works:')}</strong> {ficha.musculos}</p>
             <ul className="fej-claves">
-              {ficha.claves.map((clave, i) => (
-                <li key={i}>{clave}</li>
-              ))}
+              {ficha.claves.map((clave) => <li key={clave}>{clave}</li>)}
             </ul>
             <p className="fej-error"><strong>{t('Ojo:', 'Watch out:')}</strong> {ficha.error}</p>
           </>

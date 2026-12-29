@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { formatearFecha } from '../engine/fechas.js'
-import { idioma, t } from '../i18n/idioma.js'
+import { fmtNum } from '../i18n/formato.js'
+import { t } from '../i18n/idioma.js'
 
 const ANCHO = 360
 const MARGEN = { arriba: 18, abajo: 26, izq: 42, der: 14 }
@@ -9,11 +10,7 @@ function r1(v) {
   return Math.round(v * 10) / 10
 }
 
-function fmtValor(v) {
-  const r = r1(v)
-  const s = Number.isInteger(r) ? String(r) : r.toFixed(1)
-  return idioma() === 'en' ? s : s.replace('.', ',')
-}
+const fmtValor = (v) => fmtNum(v, 1)
 
 /* 3-5 marcas redondas que cubren [min, max] con pasos 1/2/2.5/5 × 10^k */
 function marcasRedondas(minV, maxV) {
@@ -274,6 +271,7 @@ export default function GraficaLinea({ series, unidad, alto = 180 }) {
           const camino = caminoSuave(pts)
           const ultima = s.puntos[s.puntos.length - 1]
           const muchos = s.puntos.length > 24
+          const caben = s.puntos.length <= 40 // con más se pisan y tapan la línea
           return (
             <g key={s.nombre} pointerEvents="none">
               {!s.fino && s.puntos.length > 1 && (
@@ -298,6 +296,7 @@ export default function GraficaLinea({ series, unidad, alto = 180 }) {
                 const cx = px(p.x)
                 const cy = py(p.y)
                 const esUltimo = pi === s.puntos.length - 1 && !s.fino
+                if (!caben && !esUltimo) return null
                 return (
                   <g key={`${p.x}-${pi}`}>
                     {esUltimo && (

@@ -1,9 +1,11 @@
 import { forwardRef } from 'react'
 import Avatar from './Avatar.jsx'
-import { claveDia, claveSemana, diaISO, formatearFecha, sumarDias } from '../engine/fechas.js'
-import { calcularRacha, diasCamino, etapaArbol, nivelDesdeXp } from '../engine/motor.js'
-import { idioma, t } from '../i18n/idioma.js'
+import { claveDia, formatearFecha } from '../engine/fechas.js'
+import { calcularRacha, diasCamino, etapaArbol, nivelDesdeXp, semanaEnCurso } from '../engine/motor.js'
+import { entregar } from '../entregar.js'
 import { nombreEtapa, nombreEtapaArbol } from '../i18n/catalogo.js'
+import { contar, fmtNum, letrasSemana, textoNivel } from '../i18n/formato.js'
+import { t } from '../i18n/idioma.js'
 
 // La Tarjeta de Gesta: tu semana como imagen para el pacto de hermanos.
 // TODO en atributos SVG (nada de clases CSS): la tarjeta se serializa y se
@@ -11,35 +13,55 @@ import { nombreEtapa, nombreEtapaArbol } from '../i18n/catalogo.js'
 // Tono sobrio: hechos de la semana, sin confeti.
 
 const FUENTE = "-apple-system, 'Segoe UI', Roboto, sans-serif"
+const TITULO = "Georgia, 'Times New Roman', serif"
 const ORO = '#d9a441'
 const ORO_CLARO = '#f0c86e'
-const TEXTO = '#e8e6df'
-const SUAVE = '#98a0b8'
-const LETRAS_ES = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
-const LETRAS_EN = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const TEXTO = '#e8e4d8'
+const SUAVE = '#9aa0b5'
 
-export function datosGesta(estado) {
+function datosGesta(estado) {
   const hoy = claveDia()
-  const nv = nivelDesdeXp(estado.progreso.xp)
+  const semana = semanaEnCurso(estado, hoy)
+  const [lunes, domingo] = [semana.dias[0].fecha, semana.dias[6].fecha]
+  const deEstaSemana = (x) => x.fecha >= lunes && x.fecha <= domingo
   const dias = diasCamino(estado)
-  const semanaClave = claveSemana(hoy)
-  const lunes = sumarDias(hoy, 1 - diaISO(hoy))
-  const fechasConSesion = new Set(estado.sesiones.map((s) => s.fecha))
-  const planificados = new Set(estado.ajustes.diasPlanificados)
-  const LETRAS = idioma() === 'en' ? LETRAS_EN : LETRAS_ES
-  const semana = LETRAS.map((letra, i) => {
-    const fecha = sumarDias(lunes, i)
-    return { letra, plan: planificados.has(i + 1), hecho: fechasConSesion.has(fecha), esHoy: fecha === hoy }
-  })
-  const xpSemana = estado.progreso.xpLog
-    .filter((e) => claveSemana(e.fecha) === semanaClave)
-    .reduce((n, e) => n + e.cantidad, 0)
-  return { hoy, nv, dias, etapaA: etapaArbol(dias), racha: calcularRacha(estado, hoy), semana, xpSemana, lunes }
+  return {
+    semana,
+    lunes,
+    domingo,
+    dias,
+    nivel: nivelDesdeXp(estado.progreso.xp),
+    arbol: etapaArbol(dias),
+    racha: calcularRacha(estado, hoy),
+    records: estado.sesiones.filter(deEstaSemana).reduce((n, s) => n + (s.prs ? s.prs.length : 0), 0),
+    xp: estado.progreso.xpLog.filter(deEstaSemana).reduce((n, x) => n + x.cantidad, 0),
+  }
+}
+
+function titular({ hechos, planificados, cumplida }) {
+  if (cumplida) return t(`Semana cumplida: ${hechos} de ${planificados}`, `Week complete: ${hechos} of ${planificados}`)
+  const entrenos = (n) => contar(n, t('entreno', 'workout'), t('entrenos', 'workouts'))
+  if (planificados > 0) return t(`${hechos} de ${entrenos(planificados)} esta semana`, `${hechos} of ${entrenos(planificados)} this week`)
+  return t(`${entrenos(hechos)} esta semana`, `${entrenos(hechos)} this week`)
+}
+
+function Texto({ x = 270, y, tam, peso = 400, color = TEXTO, fuente = FUENTE, children, ...resto }) {
+  return (
+    <text x={x} y={y} textAnchor="middle" fontFamily={fuente} fontSize={tam} fontWeight={peso} fill={color} {...resto}>
+      {children}
+    </text>
+  )
 }
 
 const TarjetaGesta = forwardRef(function TarjetaGesta({ estado }, ref) {
-  const { hoy, nv, dias, etapaA, racha, semana, xpSemana, lunes } = datosGesta(estado)
-  const pacto = estado.pacto || null
+  const { semana, lunes, domingo, dias, nivel, arbol, racha, records, xp } = datosGesta(estado)
+  const letras = letrasSemana()
+  const pacto = estado.pacto && estado.pacto.nombre
+  const cifras = [
+    [fmtNum(racha), t('de racha', 'streak')],
+    [fmtNum(records), records === 1 ? t('récord', 'record') : t('récords', 'records')],
+    [`+${fmtNum(xp)}`, 'XP'],
+  ]
 
   return (
     <svg
@@ -53,106 +75,85 @@ const TarjetaGesta = forwardRef(function TarjetaGesta({ estado }, ref) {
       <rect x="0" y="0" width="540" height="675" fill="#0c0e13" />
       <rect x="14" y="14" width="512" height="647" rx="20" fill="none" stroke={ORO} strokeOpacity="0.45" strokeWidth="1.5" />
 
-      <text x="270" y="52" textAnchor="middle" fontFamily={FUENTE} fontSize="14" fontWeight="700"
-        letterSpacing="3" fill={ORO}>⚔️ FROMZEROTOHERO</text>
+      <Texto y={52} tam={14} peso={700} color={ORO} letterSpacing="3">FROMZEROTOHERO</Texto>
+      <Texto y={96} tam={36} peso={700} fuente={TITULO}>{estado.perfil.apodo}</Texto>
+      <Texto y={123} tam={16} peso={700} color={ORO_CLARO}>{nombreEtapa(nivel.etapa)} · {textoNivel(nivel)}</Texto>
 
-      <text x="270" y="96" textAnchor="middle" fontFamily={FUENTE} fontSize="34" fontWeight="800"
-        fill={TEXTO}>{estado.perfil.apodo}</text>
-      <text x="270" y="122" textAnchor="middle" fontFamily={FUENTE} fontSize="16" fontWeight="700"
-        fill={ORO_CLARO}>{nombreEtapa(nv.etapa)} · {t('Nivel', 'Level')} {nv.nivel}</text>
-
-      <g transform="translate(150, 138) scale(2)">
+      <g transform="translate(155, 134) scale(1.92)">
         <Avatar dias={dias} tam={120} />
       </g>
+      <Texto y={390} tam={15} color={SUAVE}>
+        {nombreEtapaArbol(arbol)} · {t(`día ${dias} del camino`, `day ${dias} of the path`)}
+      </Texto>
 
-      <text x="270" y="408" textAnchor="middle" fontFamily={FUENTE} fontSize="15"
-        fill={SUAVE}>🌱 {nombreEtapaArbol(etapaA)} · {t(`día ${dias} del camino`, `day ${dias} of the path`)}</text>
-
-      <text x="270" y="452" textAnchor="middle" fontFamily={FUENTE} fontSize="21" fontWeight="700"
-        fill={TEXTO}>🔥 {racha} {racha === 1 ? t('día de racha', 'day streak') : t('días de racha', 'day streak')}</text>
-
-      {semana.map((dia, i) => {
+      <Texto y={432} tam={22} peso={700} fuente={TITULO}>{titular(semana)}</Texto>
+      {semana.dias.map((dia, i) => {
         const cx = 90 + i * 60
-        const cy = 502
         return (
-          <g key={i}>
-            <circle cx={cx} cy={cy} r="17"
-              fill={dia.hecho ? 'rgba(217,164,65,0.16)' : 'none'}
-              stroke={dia.hecho ? ORO : dia.plan ? '#3a4258' : '#242a3a'}
-              strokeWidth={dia.hecho ? 2 : 1.4} />
-            <text x={cx} y={cy + 4} textAnchor="middle" fontFamily={FUENTE} fontSize="12"
-              fontWeight="700" fill={dia.hecho ? ORO_CLARO : dia.plan ? SUAVE : '#4a5168'}>{dia.letra}</text>
-            {dia.hecho && (
-              <text x={cx} y={cy + 30} textAnchor="middle" fontFamily={FUENTE} fontSize="12"
-                fill={ORO}>✓</text>
-            )}
+          <g key={dia.fecha}>
+            <circle
+              cx={cx}
+              cy={478}
+              r="20"
+              fill={dia.hecho ? ORO : 'none'}
+              stroke={dia.hecho ? ORO : dia.planificado ? '#5a6180' : '#242a3a'}
+              strokeWidth="1.6"
+            />
+            <Texto x={cx} y={483} tam={14} peso={700} color={dia.hecho ? '#191204' : dia.planificado ? TEXTO : '#5a6180'}>
+              {letras[i]}
+            </Texto>
           </g>
         )
       })}
 
-      <text x="270" y="576" textAnchor="middle" fontFamily={FUENTE} fontSize="16"
-        fill={TEXTO}>+{xpSemana} {t('XP esta semana', 'XP this week')}</text>
+      {cifras.map(([cifra, deQue], i) => (
+        <g key={deQue}>
+          <Texto x={110 + i * 160} y={552} tam={28} peso={800} color={ORO_CLARO}>{cifra}</Texto>
+          <Texto x={110 + i * 160} y={573} tam={13.5} color={SUAVE}>{deQue}</Texto>
+        </g>
+      ))}
 
-      {pacto && pacto.nombre ? (
-        <text x="270" y="614" textAnchor="middle" fontFamily={FUENTE} fontSize="15" fontWeight="700"
-          fill={ORO_CLARO}>🤝 {t('Pacto con', 'Pact with')} {pacto.nombre}</text>
-      ) : null}
-      <text x="270" y={pacto && pacto.nombre ? 636 : 616} textAnchor="middle" fontFamily={FUENTE}
-        fontSize="12" fill={SUAVE}>{t(`semana del ${formatearFecha(lunes)}`, `week of ${formatearFecha(lunes)}`)} · {formatearFecha(hoy)}</text>
-
-      <text x="270" y="658" textAnchor="middle" fontFamily={FUENTE} fontSize="11"
-        fill={SUAVE} fillOpacity="0.7">{t('El XP nace de lo que haces.', 'XP is born from what you do.')}</text>
+      {pacto && <Texto y={612} tam={16} peso={700}>{t('Pacto con', 'Pact with')} {pacto}</Texto>}
+      <Texto y={pacto ? 638 : 626} tam={13} color={SUAVE}>{formatearFecha(lunes)} – {formatearFecha(domingo)}</Texto>
     </svg>
   )
 })
 
 export default TarjetaGesta
 
-// Serializa el SVG de la tarjeta, lo rasteriza a PNG (1080×1350) y lo comparte
-// con la hoja del sistema; si no se puede compartir, lo descarga.
-export async function compartirTarjeta(svgNode, avisar) {
-  const hoy = claveDia()
-  const nombreFichero = `gesta-${hoy}.png`
+// La tarjeta como PNG de 1080×1350.
+async function pintarPng(svgNode) {
+  const svg = new XMLSerializer().serializeToString(svgNode)
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }))
   try {
-    const serializado = new XMLSerializer().serializeToString(svgNode)
-    const svgBlob = new Blob([serializado], { type: 'image/svg+xml;charset=utf-8' })
-    const url = URL.createObjectURL(svgBlob)
-    const imagen = await new Promise((res, rej) => {
-      const img = new Image()
-      img.onload = () => res(img)
-      img.onerror = rej
-      img.src = url
+    const imagen = new Image()
+    await new Promise((bien, mal) => {
+      imagen.onload = bien
+      imagen.onerror = mal
+      imagen.src = url
     })
-    const canvas = document.createElement('canvas')
-    canvas.width = 1080
-    canvas.height = 1350
-    const ctx = canvas.getContext('2d')
-    ctx.drawImage(imagen, 0, 0, 1080, 1350)
+    const lienzo = document.createElement('canvas')
+    lienzo.width = 1080
+    lienzo.height = 1350
+    lienzo.getContext('2d').drawImage(imagen, 0, 0, 1080, 1350)
+    return await new Promise((bien, mal) => {
+      lienzo.toBlob((blob) => (blob ? bien(blob) : mal(new Error('sin imagen'))), 'image/png')
+    })
+  } finally {
     URL.revokeObjectURL(url)
-    const png = await new Promise((res, rej) => {
-      canvas.toBlob((b) => (b ? res(b) : rej(new Error('sin blob'))), 'image/png')
-    })
-    const archivo = new File([png], nombreFichero, { type: 'image/png' })
+  }
+}
 
-    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-      try {
-        await navigator.share({ files: [archivo], title: t('Mi gesta de la semana', 'My feat of the week') })
-        avisar(t('Gesta compartida. El pacto sigue en pie.', 'Feat shared. The Pact stands.'))
-        return
-      } catch (err) {
-        if (err && err.name === 'AbortError') return
-        // si la hoja falla, cae a la descarga
-      }
-    }
-    const enlace = document.createElement('a')
-    enlace.href = URL.createObjectURL(png)
-    enlace.download = nombreFichero
-    document.body.appendChild(enlace)
-    enlace.click()
-    enlace.remove()
-    setTimeout(() => URL.revokeObjectURL(enlace.href), 1000)
-    avisar(t('Tarjeta descargada: mándasela a tu hermano de pacto.', 'Card downloaded: send it to your Pact brother.'))
-  } catch {
-    avisar(t('No se pudo generar la tarjeta', 'Could not generate the card'), 'error')
+// La manda con la hoja de compartir del sistema o, si no hay, la descarga.
+export async function compartirTarjeta(svgNode, avisar) {
+  try {
+    const png = await pintarPng(svgNode)
+    const fichero = new File([png], `gesta-${claveDia()}.png`, { type: 'image/png' })
+    const resultado = await entregar(fichero, { titulo: t('Mi semana', 'My week') })
+    if (resultado === 'descargada') avisar(t('Imagen descargada, lista para mandar', 'Image downloaded, ready to send'))
+    if (resultado === 'pendiente') avisar(t('Pulsa «Compartir» otra vez', 'Tap “Share” again'))
+  } catch (error) {
+    console.error(error)
+    avisar(t('No se ha podido crear la imagen', 'The image could not be created'), 'error')
   }
 }

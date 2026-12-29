@@ -1,7 +1,7 @@
 /* FromZeroToHero — design system base (canónico, ver CONTRACT.md §18) */
 
-/* Tema «Piedra y oro» (elegido en dist/estilos-ui.html): losas biseladas con
-   esquinas doradas, versalitas serif en los títulos y oro forjado en el CTA. */
+/* Tema «Piedra y oro»: losas biseladas con esquinas doradas, versalitas en los
+   títulos y oro forjado en el botón principal. */
 :root {
   --bg: #0c0e15;
   --panel: #161a28;
@@ -46,6 +46,7 @@ body {
 
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
 img, svg { display: block; max-width: 100%; }
 h1, h2, h3 { line-height: 1.2; }
 
@@ -56,7 +57,6 @@ h1, h2, h3 { line-height: 1.2; }
   min-height: 100dvh; display: flex; flex-direction: column; gap: 12px;
   align-items: center; justify-content: center; color: var(--texto-suave);
 }
-.app-carga-logo { font-size: 42px; }
 
 .vista {
   max-width: 520px;
@@ -64,7 +64,21 @@ h1, h2, h3 { line-height: 1.2; }
   padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 24px;
 }
 
+.vista-titulo { margin: 4px 0; font-size: 27px; }
+.vista-intro { margin-bottom: 14px; font-size: 14.5px; }
+.volver { margin: -6px 0 6px -10px; padding: 8px 14px 8px 8px; }
+
 /* ---- paneles y texto ---- */
+.aviso {
+  margin-bottom: 12px;
+  padding: 10px 13px;
+  font-size: 14px;
+  border-radius: var(--radio);
+  border: 1px solid rgba(138, 166, 239, 0.4);
+  background: rgba(95, 127, 217, 0.1);
+}
+.vacio { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; text-align: center; }
+
 .panel {
   background: linear-gradient(180deg, #1a1e2c, #141726);
   border: 1px solid var(--borde);
@@ -114,9 +128,6 @@ h1, h2, h3 { line-height: 1.2; }
 /* Títulos con carácter de crónica */
 h1,
 .home-apodo,
-.onb-rev-nombre,
-.ent-recompensa-titulo,
-.rut-plantilla-nombre,
 .ficha-etapa {
   font-family: var(--fuente-titulo);
   letter-spacing: 0.4px;
@@ -152,7 +163,7 @@ h1,
 }
 .btn-peligro { background: rgba(248, 113, 113, 0.12); border-color: var(--rojo); color: var(--rojo); }
 .btn-fantasma { background: transparent; border-color: transparent; color: var(--texto-suave); }
-.btn-grande { width: 100%; min-height: 56px; font-size: 18px; border-radius: var(--radio); }
+.btn-grande { width: 100%; min-height: 54px; font-size: 17px; border-radius: var(--radio); }
 
 /* ---- chips ---- */
 .chip {
@@ -170,6 +181,17 @@ h1,
 }
 .chip-activo { border-color: var(--oro); background: rgba(217, 164, 65, 0.14); color: var(--oro-claro); }
 
+.opciones { display: flex; flex-wrap: wrap; gap: 7px; }
+.opciones .chip { flex-shrink: 0; min-height: 42px; }
+.opciones-fila {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 0 -16px 8px;
+  padding: 0 16px 4px;
+  scrollbar-width: none;
+}
+.opciones-fila::-webkit-scrollbar { display: none; }
+
 /* ---- formularios ---- */
 .input {
   width: 100%;
@@ -179,9 +201,18 @@ h1,
   border: 1px solid var(--borde);
   background: var(--panel-2);
   color: var(--texto);
+  font-size: 16px; /* con menos, el iPhone amplía la página al enfocar */
 }
 .input:focus { outline: 2px solid var(--oro); outline-offset: 1px; border-color: transparent; }
-select.input { appearance: none; }
+textarea.input { resize: vertical; }
+select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background: var(--panel-2) no-repeat right 13px center / 16px
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa0b5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+select.input option { background: var(--panel-2); }
 
 /* ---- layout ---- */
 .fila { display: flex; align-items: center; gap: 10px; }

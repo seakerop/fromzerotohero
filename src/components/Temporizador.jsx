@@ -1,16 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n/idioma.js'
 
-// Audio COMPARTIDO: iOS solo permite arrancar un AudioContext dentro de un
-// gesto de usuario. Entreno llama a desbloquearAudio() en cada ✓ de serie;
-// cuando el descanso llega a 0 (fuera de gesto), pitar() reutiliza ese
-// contexto ya desbloqueado. Mejor esfuerzo: sin audio no se rompe nada.
+// El descanso entre series. Vive en la sesión en curso (hasta cuándo dura), no
+// aquí: sigue contando aunque cambies de pestaña o se bloquee el móvil.
+//
+// iOS solo deja arrancar el audio dentro de un toque: al marcar cada serie se
+// llama a desbloquearAudio() y el pitido reutiliza ese contexto después.
 let ctxAudio = null
 
 export function desbloquearAudio() {
   try {
     const Contexto = window.AudioContext || window.webkitAudioContext
     if (!Contexto) return
+    // Tras un bloqueo o una llamada iOS lo deja «interrupted», y a veces ya no
+    // despierta: se empieza otro.
+    if (ctxAudio && !['running', 'suspended'].includes(ctxAudio.state)) {
+      ctxAudio.close().catch(() => {})
+      ctxAudio = null
+    }
     if (!ctxAudio) ctxAudio = new Contexto()
     if (ctxAudio.state === 'suspended') ctxAudio.resume().catch(() => {})
   } catch {
@@ -23,7 +30,7 @@ function pitar() {
     if (!ctxAudio) desbloquearAudio()
     const ctx = ctxAudio
     if (!ctx) return
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+    if (ctx.state !== 'running') ctx.resume().catch(() => {})
     const osc = ctx.createOscillator()
     const ganancia = ctx.createGain()
     const t0 = ctx.currentTime
@@ -50,57 +57,51 @@ function pitar() {
   }
 }
 
-export default function Temporizador({ segundos, alCerrar }) {
-  const [fin, setFin] = useState(() => Date.now() + segundos * 1000)
-  const [total, setTotal] = useState(segundos)
-  const [restante, setRestante] = useState(segundos)
-  const avisado = useRef(false)
-  // alCerrar cambia en cada render del padre; con un ref el efecto del
-  // autocierre solo depende de `restante` y su timeout no se cancela.
+export default function Temporizador({ hasta, total, alAlargar, alCerrar }) {
+  const [ahora, setAhora] = useState(() => Date.now())
   const cerrarRef = useRef(alCerrar)
   cerrarRef.current = alCerrar
 
   useEffect(() => {
-    const intervalo = setInterval(() => {
-      setRestante(Math.max(0, Math.ceil((fin - Date.now()) / 1000)))
-    }, 200)
-    return () => clearInterval(intervalo)
-  }, [fin])
+    setAhora(Date.now())
+    const reloj = setInterval(() => setAhora(Date.now()), 250)
+    return () => clearInterval(reloj)
+  }, [hasta])
 
+  const terminado = ahora >= hasta
   useEffect(() => {
-    if (restante > 0) {
-      avisado.current = false
-      return undefined
+    if (!terminado) return undefined
+    // Si acabó con el móvil bloqueado, al volver ya no hay nada que avisar.
+    const tarde = Date.now() - hasta > 5000
+    if (!tarde) {
+      pitar()
+      navigator.vibrate?.([220, 110, 220])
     }
-    if (avisado.current) return undefined
-    avisado.current = true
-    pitar()
-    if (navigator.vibrate) navigator.vibrate([220, 110, 220])
-    const cierre = setTimeout(() => cerrarRef.current(), 1800)
+    const cierre = setTimeout(() => cerrarRef.current(), tarde ? 0 : 4000)
     return () => clearTimeout(cierre)
-  }, [restante])
+  }, [terminado, hasta])
 
-  function extender() {
-    setFin((f) => Math.max(f, Date.now()) + 30000)
-    setTotal((t) => t + 30)
-  }
-
-  const progreso = total > 0 ? Math.min(1, restante / total) : 0
-  const minutos = Math.floor(restante / 60)
-  const segs = restante % 60
+  const restante = Math.max(0, Math.ceil((hasta - ahora) / 1000))
+  const parte = Math.min(1, Math.max(0, (hasta - ahora) / (total * 1000)))
 
   return (
-    <div className="ent-tempo" role="timer" aria-live="polite">
+    <div className={terminado ? 'ent-tempo ent-tempo-fin' : 'ent-tempo'} role="timer">
       <div className="ent-tempo-barra">
-        <div className="ent-tempo-barra-relleno" style={{ width: `${Math.round(progreso * 100)}%` }} />
+        <div className="ent-tempo-barra-relleno" style={{ transform: `scaleX(${parte})` }} />
       </div>
       <div className="ent-tempo-fila">
         <div className="ent-tempo-info">
-          <span className="ent-tempo-etiqueta">{restante > 0 ? t('Descanso', 'Rest') : t('¡A por la siguiente!', 'On to the next!')}</span>
-          <span className="ent-tempo-cuenta">{minutos}:{String(segs).padStart(2, '0')}</span>
+          <span className="ent-tempo-etiqueta" aria-live="polite">
+            {terminado ? t('A por la siguiente', 'On to the next') : t('Descanso', 'Rest')}
+          </span>
+          <span className="ent-tempo-cuenta">
+            {Math.floor(restante / 60)}:{String(restante % 60).padStart(2, '0')}
+          </span>
         </div>
-        <button className="btn ent-tempo-btn" onClick={extender}>+30 s</button>
-        <button className="btn ent-tempo-btn" onClick={alCerrar}>{t('Saltar', 'Skip')}</button>
+        <button type="button" className="btn ent-tempo-btn" onClick={() => alAlargar(30)}>+30 s</button>
+        <button type="button" className="btn ent-tempo-btn" onClick={alCerrar}>
+          {terminado ? t('Cerrar', 'Close') : t('Saltar', 'Skip')}
+        </button>
       </div>
     </div>
   )

@@ -1,15 +1,15 @@
 import { useState } from 'react'
+import { leerNumero } from '../engine/medidas.js'
 import { localeNum, t } from '../i18n/idioma.js'
 
 // Barra + número editable: arrastra para lo grueso, teclea para lo fino.
-// Pensado para el onboarding (edad/altura/peso): cero toques repetidos.
 export default function Deslizador({ etiqueta, valor, min, max, paso = 1, unidad = '', onCambiar }) {
   const [texto, setTexto] = useState(null) // null = sin edición manual en curso
   const decimales = (String(paso).split('.')[1] || '').length
 
   function confirmarTexto() {
     if (texto === null) return
-    const n = parseFloat(texto.replace(',', '.'))
+    const n = leerNumero(texto, { entero: decimales === 0 })
     if (Number.isFinite(n)) {
       onCambiar(Math.min(max, Math.max(min, Number(n.toFixed(decimales)))))
     }

@@ -9,21 +9,29 @@ const TABS = [
   { id: 'ajustes', Icono: IconoAjustes, nombre: () => t('Ajustes', 'Settings') },
 ]
 
-export default function TabBar({ activa, onCambiar }) {
+// entrenando: hay una sesión abierta; se marca para poder volver a ella.
+export default function TabBar({ activa, entrenando, onCambiar }) {
   return (
     <nav className="tabbar" aria-label={t('Navegación principal', 'Main navigation')}>
-      {TABS.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          className={activa === tab.id ? 'tabbar-tab tabbar-tab-activa' : 'tabbar-tab'}
-          onClick={() => onCambiar(tab.id)}
-          aria-current={activa === tab.id ? 'page' : undefined}
-        >
-          <span className="tabbar-icono" aria-hidden="true"><tab.Icono /></span>
-          <span>{tab.nombre()}</span>
-        </button>
-      ))}
+      {TABS.map(({ id, Icono, nombre }) => {
+        const conSesion = id === 'entreno' && entrenando
+        return (
+          <button
+            key={id}
+            type="button"
+            className={activa === id ? 'tabbar-tab tabbar-tab-activa' : 'tabbar-tab'}
+            onClick={() => onCambiar(id)}
+            aria-current={activa === id ? 'page' : undefined}
+            aria-label={conSesion ? t('Entreno, en curso', 'Workout, in progress') : undefined}
+          >
+            <span className="tabbar-icono" aria-hidden="true">
+              <Icono />
+              {conSesion && <span className="tabbar-punto" />}
+            </span>
+            <span>{nombre()}</span>
+          </button>
+        )
+      })}
     </nav>
   )
 }
