@@ -1,7 +1,8 @@
 {
   "name": "FromZeroToHero",
   "short_name": "ZeroToHero",
-  "description": "Tu progreso en el gym como un RPG: de Zero a Hero.",
+  "description": "Apunta tus entrenos y tu personaje avanza contigo.",
+  "categories": ["health", "fitness", "lifestyle"],
   "lang": "es",
   "dir": "ltr",
   "start_url": ".",

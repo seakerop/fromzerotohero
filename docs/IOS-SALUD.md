@@ -40,7 +40,8 @@ Si un día apuntas los pasos a mano y tu número es mayor, se respeta el tuyo.
 5. Conecta el iPhone por cable, elígelo como destino arriba y pulsa ▶.
 6. En el iPhone: **Ajustes → General → VPN y gestión de dispositivos** y
    confía en tu certificado de desarrollador.
-7. Abre la app → **Ajustes → Salud → Conectar con Salud** y permite *Pasos*.
+7. Abre la app → **Ajustes → Pasos automáticos → Conectar con Salud** y
+   permite *Pasos*.
 
 ## Cada vez que cambiemos algo
 
@@ -56,6 +57,7 @@ y vuelve a pulsar ▶ en Xcode.
   volver a instalarla. Con la cuenta de desarrollador (99 €/año) se queda, y
   puedes instalársela a otra persona o subirla a la App Store.
 - Los datos de la app de iPhone son **independientes** de los de la versión
-  web: pásalos con *Exportar copia* en la web e *Importar copia* en la app.
+  web: pásalos con *Guardar una copia* en los Ajustes de la web y *Recuperar
+  una copia* en los de la app.
 - iOS nunca confirma si diste permiso de **lectura** (lo oculta a propósito).
   Si no entran pasos, míralo en **Salud → Compartir → Apps → FromZeroToHero**.

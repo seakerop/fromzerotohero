@@ -10,7 +10,7 @@
 //   node scripts/gen-imagenes.mjs --listar     # muestra qué falta, sin llamar a la API
 //   node scripts/gen-imagenes.mjs --solo sentadilla-goblet
 //   node scripts/gen-imagenes.mjs --limite 10
-//   node scripts/gen-imagenes.mjs --modelo gemini-2.5-flash-image
+//   node scripts/gen-imagenes.mjs --modelo gemini-3.1-flash-image
 //
 // Es reanudable: salta los ejercicios que ya tienen imagen en arte/ejercicios.
 // Para regenerar uno, borra su png y vuelve a ejecutar (o usa --solo tras borrarlo).
@@ -32,7 +32,7 @@ const leerArg = (nombre) => {
 const soloListar = args.includes('--listar')
 const solo = leerArg('--solo')
 const limite = Number(leerArg('--limite')) || Infinity
-const modelo = leerArg('--modelo') || process.env.GEMINI_MODEL || 'gemini-2.5-flash-image'
+const modelo = leerArg('--modelo') || process.env.GEMINI_MODEL || 'gemini-3.1-flash-image'
 
 const PAUSA_MS = Number(process.env.GEMINI_PAUSA_MS) || 7000 // free tier: ~10 peticiones/minuto
 const ESPERAS_REINTENTO_S = [20, 45, 90, 180]
