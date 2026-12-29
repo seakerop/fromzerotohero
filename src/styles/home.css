@@ -1,0 +1,149 @@
+/* FromZeroToHero — Inicio */
+
+/* ---------- Cabecera: el árbol y tu nivel ---------- */
+.home-carta { display: flex; align-items: center; gap: 14px; }
+.home-avatar { flex-shrink: 0; border-radius: 50%; }
+.home-avatar:active { transform: scale(0.97); }
+.home-carta-info { flex: 1; min-width: 0; }
+.home-apodo { font-size: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-etapa { margin: 2px 0 10px; font-size: 14px; font-weight: 700; color: var(--oro-claro); }
+.home-arbol { margin-top: 4px; font-size: 13px; }
+
+.ficha-arbol { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+.ficha-etapa { font-size: 19px; font-weight: 700; color: var(--oro); }
+.ficha-lema { margin-top: 2px; font-style: italic; font-size: 14.5px; color: var(--texto-suave); }
+.ficha-datos { font-size: 14px; }
+.ficha-como { font-size: 14px; text-align: left; }
+.ficha-arbol .titulo-seccion { align-self: flex-start; margin: 6px 0 0; }
+.ficha-cronica { width: 100%; list-style: none; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.ficha-cronica li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--texto-suave); }
+.ficha-cronica .hecho { color: var(--texto); }
+.ficha-cronica span:last-child { flex-shrink: 0; font-size: 13px; color: var(--texto-suave); }
+
+/* ---------- Entreno en curso ---------- */
+.home-sesion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid rgba(74, 222, 128, 0.5);
+  border-radius: var(--radio);
+  background: rgba(74, 222, 128, 0.08);
+}
+.home-sesion > div { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.3; }
+.home-sesion-punto { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: var(--verde); animation: pulso 1.6s ease infinite; }
+
+/* ---------- Primeros pasos ---------- */
+.primeros-cab { display: flex; align-items: baseline; justify-content: space-between; }
+.primeros-cab button { min-height: 40px; padding: 4px 2px 4px 12px; font-size: 13.5px; }
+.primeros { padding: 4px 14px; }
+.primeros-paso { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; text-align: left; font-weight: 600; font-size: 15px; }
+.primeros-paso + .primeros-paso { border-top: 1px solid rgba(53, 49, 74, 0.6); }
+.primeros-paso > span:nth-child(2) { flex: 1; }
+.primeros-paso > svg { color: var(--texto-suave); }
+.primeros-marca {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--borde);
+}
+.primeros-hecho { color: var(--texto-suave); font-weight: 400; }
+.primeros-hecho .primeros-marca { color: var(--verde); border-color: rgba(74, 222, 128, 0.5); background: rgba(74, 222, 128, 0.1); }
+
+/* ---------- La semana ---------- */
+.semana-dias { display: flex; gap: 6px; }
+.semana-dia {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 0 5px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(0, 0, 0, 0.18);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--texto-suave);
+}
+.semana-plan { border-color: var(--borde); background: var(--panel-2); color: var(--texto); }
+.semana-hecho { border-color: var(--forja); background: rgba(198, 95, 74, 0.2); color: var(--forja-claro); }
+.semana-hoy { box-shadow: 0 0 0 1.5px var(--texto-suave); }
+.semana-marca { height: 17px; font-size: 13px; line-height: 17px; }
+.semana-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 14px; }
+.semana-pie .btn { flex-shrink: 0; }
+.semana-racha { display: flex; align-items: center; gap: 8px; min-width: 0; line-height: 1.3; }
+.semana-racha .texto-suave { display: block; font-size: 13px; }
+.semana-racha svg { flex-shrink: 0; color: var(--forja-claro); }
+.semana-racha strong { font-size: 24px; line-height: 1; color: var(--forja-claro); font-variant-numeric: tabular-nums; }
+.semana-cuenta { flex-shrink: 0; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--texto-suave); }
+.semana-cumplida { color: var(--verde); }
+
+/* ---------- Registro de hoy ---------- */
+.dato { display: flex; flex-direction: column; gap: 9px; }
+.dato-titulo { display: flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 700; }
+.dato-titulo svg { color: var(--texto-suave); }
+.dato-valor { font-size: 23px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dato-extra { margin-top: -4px; font-size: 13px; }
+.dato .input { margin-top: auto; }
+.dato > .btn-fantasma { margin: auto 0 -6px; }
+
+.pasos-barra {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: rgba(255, 255, 255, 0.06);
+}
+.pasos-barra-relleno { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--bosque), var(--bosque-claro)); transition: width 0.45s ease; }
+.pasos-barra-llena { border-color: rgba(217, 164, 65, 0.6); }
+.pasos-barra-llena .pasos-barra-relleno { background: linear-gradient(90deg, var(--oro), var(--oro-claro)); }
+.pasos-marca { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(10, 12, 19, 0.8); }
+.pasos-meta { margin-top: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Suplementos ---------- */
+.supl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.supl-chips .chip { min-height: 44px; }
+.supl-semana { display: flex; align-items: center; gap: 5px; margin-top: 12px; font-size: 13px; }
+.supl-punto { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--borde); }
+.supl-punto-algo { background: rgba(217, 164, 65, 0.35); border-color: transparent; }
+.supl-punto-todo { background: var(--oro); border-color: transparent; }
+
+/* ---------- La meta más cerca ---------- */
+.home-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  font-size: 14px;
+  text-align: left;
+  border: 1px solid rgba(116, 194, 148, 0.4);
+  border-radius: var(--radio);
+  background: rgba(74, 154, 109, 0.07);
+}
+.home-meta:active { border-color: var(--bosque-claro); }
+.home-meta-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; font-size: 15px; }
+.home-meta-cab svg { flex-shrink: 0; color: var(--texto-suave); }
+
+/* ---------- Últimas gestas ---------- */
+.gestas { width: 100%; padding: 4px 14px; text-align: left; }
+.gesta { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.gesta + .gesta { border-top: 1px solid rgba(53, 49, 74, 0.6); }
+.gesta-icono { font-size: 24px; }
+.gesta-texto { flex: 1; min-width: 0; line-height: 1.3; }
+.gesta-texto strong, .gesta-texto span { display: block; }
+.gesta-texto span { font-size: 13px; }
+.gesta-fecha { flex-shrink: 0; font-size: 13px; }
+
+@keyframes pulso {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(74, 222, 128, 0); }
+}

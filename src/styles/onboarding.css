@@ -1,0 +1,79 @@
+/* FromZeroToHero — Bienvenida */
+
+.onb {
+  max-width: 520px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 20px 0;
+}
+.onb h1 { font-size: 27px; line-height: 1.2; }
+.onb h1:focus { outline: none; }
+.onb h2 { font-size: 16px; }
+
+/* Los botones de abajo no se mueven aunque el paso no quepa entero. */
+.onb-pie {
+  position: sticky;
+  bottom: 0;
+  margin: auto -20px 0;
+  padding: 18px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--bg) 78%, transparent);
+}
+.onb-pie-columna { display: flex; flex-direction: column; gap: 6px; }
+
+/* ---------- Primera pantalla ---------- */
+.onb-bienvenida, .onb-revelacion { align-items: center; gap: 12px; text-align: center; }
+.onb-bienvenida h1 { font-size: 31px; }
+.onb-bienvenida > .opciones { align-self: flex-end; }
+.onb-arbol { margin-top: auto; }
+.onb-arbol svg { height: clamp(110px, 21dvh, 180px); }
+.onb-lema { max-width: 300px; font-size: 17px; }
+.onb-puntos { list-style: none; margin: 10px 0; display: flex; flex-direction: column; gap: 14px; text-align: left; }
+.onb-puntos li { display: flex; align-items: center; gap: 14px; font-size: 15px; }
+.onb-puntos svg { flex-shrink: 0; color: var(--oro); }
+.onb-instalar { width: 100%; text-align: left; }
+.onb-instalar .btn { width: 100%; margin-top: 10px; }
+.onb-bienvenida .onb-pie, .onb-revelacion .onb-pie { align-self: stretch; }
+
+/* ---------- Pasos ---------- */
+.onb-cab { display: flex; align-items: center; gap: 12px; margin: 0 0 14px -10px; }
+.onb-puntos-paso { flex: 1; display: flex; gap: 6px; }
+.onb-puntos-paso span { flex: 1; height: 5px; border-radius: 999px; background: var(--panel-2); transition: background 0.3s ease; }
+.onb-puntos-paso .onb-hecho { background: var(--oro); }
+.onb-paso { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; animation: onbEntrar 0.3s ease; }
+.onb-nombre { min-height: 56px; margin-top: 16px; font-size: 20px; }
+
+.onb-pregunta { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+.onb-pregunta p { font-size: 14px; }
+.onb-tarjetas { display: flex; flex-direction: column; gap: 8px; }
+.onb-tarjetas-dos { display: grid; grid-template-columns: 1fr 1fr; }
+.onb-tarjeta {
+  min-height: 52px;
+  padding: 10px 14px;
+  text-align: left;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--panel);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.onb-tarjeta strong { display: block; font-size: 15px; }
+.onb-tarjeta span { font-size: 13.5px; }
+.onb-tarjeta-activa { border-color: var(--oro); background: rgba(217, 164, 65, 0.12); }
+.onb-peso { flex-direction: row; align-items: center; gap: 14px; }
+.onb-peso > span:first-child { flex: 1; font-size: 13.5px; line-height: 1.4; }
+.onb-peso strong { display: block; font-size: 16px; }
+.onb-peso-campo { display: flex; align-items: center; gap: 8px; }
+.onb-peso-campo .input { width: 92px; font-size: 18px; text-align: center; }
+.onb-peso-campo [aria-invalid='true'] { border-color: var(--rojo); }
+
+.onb-paso .opciones-fila { margin: 14px -20px 0; padding: 0 20px 4px; }
+.onb-paso .panel { margin-top: 14px; }
+.onb-dia { margin-top: 14px; }
+.onb-dia strong { display: block; margin-bottom: 6px; font-size: 15px; }
+
+/* ---------- El personaje ---------- */
+.onb-revelacion { padding-top: calc(40px + env(safe-area-inset-top, 0px)); }
+.onb-revelacion > p { max-width: 320px; }
+.onb-etapa { margin-top: -8px; font-size: 15px; font-weight: 700; color: var(--oro-claro); }
+.onb-stats { width: 100%; margin-top: 8px; text-align: left; }
