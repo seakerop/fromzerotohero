@@ -30,12 +30,6 @@ export async function borrarFoto(id) {
   await enTransaccion(STORE_FOTOS, 'readwrite', (store) => store.delete(id))
 }
 
-// Vacía el store completo: al importar una copia se reemplaza TODO el estado,
-// así que los blobs anteriores quedarían huérfanos ocupando sitio para siempre.
-export async function borrarTodasLasFotos() {
-  await enTransaccion(STORE_FOTOS, 'readwrite', (store) => store.clear())
-}
-
 // --- Fotos en la copia de seguridad (base64) ---
 // Antes el export las excluía y cambiar de móvil las perdía para siempre.
 
@@ -56,23 +50,36 @@ export async function serializarFotos(metadatos) {
   return salida
 }
 
+function blobDe({ datos, mime }) {
+  try {
+    const bin = atob(datos)
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
+    return new Blob([bytes], { type: mime || 'image/jpeg' })
+  } catch {
+    return null // una foto corrupta no tumba el resto
+  }
+}
+
 // Restaura las fotos de una copia y devuelve los metadatos con sus ids nuevos
-// (para escribirlos en estado.cuerpo.fotos).
+// (para escribirlos en estado.cuerpo.fotos). Si no caben todas, no deja ninguna:
+// serían megas ocupados que ya nadie podría ver ni borrar.
 export async function restaurarFotos(serializadas) {
   const metadatos = []
-  for (const f of serializadas || []) {
-    if (!f || typeof f.datos !== 'string' || !f.fecha) continue
-    let bytes
-    try {
-      const bin = atob(f.datos)
-      bytes = new Uint8Array(bin.length)
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
-    } catch {
-      continue // una foto corrupta no tumba el import
+  try {
+    for (const f of serializadas) {
+      const blob = blobDe(f)
+      if (!blob) continue
+      const foto = { fecha: f.fecha, tipo: f.tipo || 'frente' }
+      metadatos.push({ id: await guardarFoto({ ...foto, blob }), ...foto })
     }
-    const blob = new Blob([bytes], { type: f.mime || 'image/jpeg' })
-    const id = await guardarFoto({ fecha: f.fecha, tipo: f.tipo || 'frente', blob })
-    metadatos.push({ id, fecha: f.fecha, tipo: f.tipo || 'frente' })
+  } catch (error) {
+    await borrarFotos(metadatos)
+    throw error
   }
   return metadatos
+}
+
+// Mejor esfuerzo: que una no se deje borrar no impide borrar las demás.
+export async function borrarFotos(metadatos) {
+  await Promise.allSettled(metadatos.map((f) => borrarFoto(f.id)))
 }

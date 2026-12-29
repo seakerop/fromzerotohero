@@ -32,6 +32,7 @@ describe('fotos en la copia de seguridad', () => {
     const { estado, fotos } = importarCopia(texto)
     expect(estado.perfil.apodo).toBe('Zero')
     expect(estado.cuerpo.fotos).toEqual([]) // los metadatos definitivos los pone restaurarFotos
+    expect(estado.ajustes.ultimaCopia).toBe('2026-07-21') // ya tienes esa copia: no hace falta pedirte otra
     expect(fotos).toHaveLength(1)
     expect(fotos[0].tipo).toBe('lado')
   })
@@ -41,6 +42,7 @@ describe('fotos en la copia de seguridad', () => {
     const { estado, fotos } = importarCopia(texto)
     expect(estado.perfil.apodo).toBe('Zero')
     expect(fotos).toEqual([])
+    expect(estado.ajustes.ultimaCopia).toBeUndefined() // sin fecha fiable no se inventa
     expect(importarJSON(texto).perfil.apodo).toBe('Zero')
   })
 

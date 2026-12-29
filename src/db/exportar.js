@@ -1,12 +1,9 @@
 // Exportar e importar el estado como JSON (CONTRACT.md §6).
-// Las fotos NO viajan en el archivo: sus blobs viven en IndexedDB y el export
-// deja `cuerpo.fotos` vacío (la UI avisa de ello).
+// Las fotos viven en su propio almacén: en la copia van aparte, en base64, y
+// `cuerpo.fotos` sale vacío.
 
-import { migrar } from './db.js'
-
-function esObjeto(valor) {
-  return typeof valor === 'object' && valor !== null && !Array.isArray(valor)
-}
+import { t } from '../i18n/idioma.js'
+import { conFecha, esObjeto, migrar } from './db.js'
 
 // Devuelve un JSON legible {app:'fzth', version, exportadoEl, estado}.
 // `exportadoEl` lo pasa el caller; si no lo pasa, se usa el instante actual.
@@ -20,41 +17,49 @@ export function exportarJSON(estado, exportadoEl = new Date().toISOString()) {
   )
 }
 
-// Valida el texto de una copia y devuelve el estado ya migrado.
-// Lanza Error con mensaje claro en español si el archivo no es válido.
-export function importarJSON(texto) {
-  let envoltorio
+function leerEnvoltorio(texto) {
+  let envoltorio = null
   try {
     envoltorio = JSON.parse(texto)
   } catch {
-    throw new Error('El archivo no es un JSON válido. ¿Seguro que es una copia exportada desde la app?')
+    // Ni siquiera es JSON: lo rechaza la comprobación de abajo.
   }
-
   if (!esObjeto(envoltorio) || envoltorio.app !== 'fzth') {
-    throw new Error('Este archivo no es una copia de FromZeroToHero: falta la marca de la app.')
+    throw new Error(t(
+      'Este archivo no es una copia de FromZeroToHero.',
+      'This file is not a FromZeroToHero backup.'
+    ))
   }
   if (envoltorio.version !== 1) {
-    throw new Error('La copia usa una versión de datos que esta app no entiende (se esperaba la versión 1).')
+    throw new Error(t(
+      'La copia es de una versión más nueva que esta app. Actualízala y vuelve a probar.',
+      'The backup comes from a newer version than this app. Update it and try again.'
+    ))
   }
-  if (!esObjeto(envoltorio.estado)) {
-    throw new Error('La copia no contiene un estado válido.')
-  }
+  return envoltorio
+}
 
-  const bruto = envoltorio.estado
+// Valida el texto de una copia y devuelve el estado ya migrado.
+// Lanza Error con un mensaje para enseñar tal cual si el archivo no vale.
+export function importarJSON(texto) {
+  const { estado: bruto } = leerEnvoltorio(texto)
+  if (!esObjeto(bruto)) {
+    throw new Error(t('La copia está vacía.', 'The backup is empty.'))
+  }
   for (const campo of ['ejercicios', 'rutinas', 'sesiones', 'pasos']) {
     if (bruto[campo] != null && !Array.isArray(bruto[campo])) {
-      throw new Error(`Los datos de la copia están dañados: «${campo}» debería ser una lista.`)
+      throw new Error(t(`Los datos de la copia están dañados (${campo}).`, `The backup data is damaged (${campo}).`))
     }
   }
   for (const campo of ['perfil', 'baseline', 'ajustes', 'progreso', 'cuerpo']) {
     if (bruto[campo] != null && !esObjeto(bruto[campo])) {
-      throw new Error(`Los datos de la copia están dañados: «${campo}» no tiene la forma esperada.`)
+      throw new Error(t(`Los datos de la copia están dañados (${campo}).`, `The backup data is damaged (${campo}).`))
     }
   }
 
   const estado = migrar(bruto)
   if (!estado.perfil || typeof estado.perfil.apodo !== 'string' || !estado.perfil.apodo.trim()) {
-    throw new Error('La copia no contiene ningún personaje: falta el perfil del héroe.')
+    throw new Error(t('La copia no contiene ningún personaje.', 'The backup has no character in it.'))
   }
   return estado
 }
@@ -75,18 +80,14 @@ export function exportarJSONConFotos(estado, fotosSerializadas, exportadoEl = ne
   })
 }
 
-// Lee una copia y devuelve { estado, fotos }. Las copias antiguas (sin campo
-// `fotos`) siguen siendo válidas: fotos = [].
+// Lee una copia y devuelve { estado, fotos }. Las antiguas no traen fotos.
+// Quien la recupera ya tiene una copia guardada: la de esa fecha.
 export function importarCopia(texto) {
   const estado = importarJSON(texto)
-  let fotos = []
-  try {
-    const envoltorio = JSON.parse(texto)
-    if (Array.isArray(envoltorio.fotos)) {
-      fotos = envoltorio.fotos.filter((f) => f && typeof f.datos === 'string' && f.fecha)
-    }
-  } catch {
-    fotos = []
+  const { fotos, exportadoEl } = leerEnvoltorio(texto)
+  if (/^\d{4}-\d{2}-\d{2}/.test(exportadoEl)) estado.ajustes.ultimaCopia = exportadoEl.slice(0, 10)
+  return {
+    estado,
+    fotos: Array.isArray(fotos) ? fotos.filter((f) => conFecha(f) && typeof f.datos === 'string') : [],
   }
-  return { estado, fotos }
 }

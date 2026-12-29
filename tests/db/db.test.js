@@ -1,12 +1,12 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'vitest'
-import { cargarEstado, guardarEstado, migrar } from '../../src/db/db.js'
+import { abrirBD, cargarEstado, guardarEstado, leerEstadoCrudo, migrar } from '../../src/db/db.js'
 
 function estadoCompleto() {
   return {
     version: 1,
     perfil: {
-      apodo: 'Emilio', edad: 31, alturaCm: 178,
+      apodo: 'Noa', edad: 31, alturaCm: 178,
       objetivo: 'perder', experiencia: 'algo', creadoEl: '2026-07-20',
     },
     baseline: {
@@ -66,7 +66,7 @@ describe('cargarEstado / guardarEstado', () => {
     expect(await cargarEstado()).toEqual(estadoCompleto())
   })
 
-  it('guardar de nuevo sobrescribe la clave v1 (última gana)', async () => {
+  it('guardar de nuevo sustituye lo anterior', async () => {
     const estado = estadoCompleto()
     estado.progreso.xp = 999
     await guardarEstado(estado)
@@ -165,5 +165,14 @@ describe('migrar', () => {
     const copia = structuredClone(bruto)
     migrar(bruto)
     expect(bruto).toEqual(copia)
+  })
+})
+
+describe('conexión perdida', () => {
+  it('si la conexión se cerró por su cuenta, guarda con una nueva', async () => {
+    const bd = await abrirBD()
+    bd.close() // lo que hace iOS mientras la app duerme, sin avisar
+    await guardarEstado({ marca: 'tras-despertar' })
+    expect(await leerEstadoCrudo()).toEqual({ marca: 'tras-despertar' })
   })
 })

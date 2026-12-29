@@ -6,7 +6,7 @@ import { migrar } from '../../src/db/db.js'
 function estadoCompleto() {
   return migrar({
     perfil: {
-      apodo: 'Emilio', edad: 31, alturaCm: 178,
+      apodo: 'Noa', edad: 31, alturaCm: 178,
       objetivo: 'ambos', experiencia: 'algo', creadoEl: '2026-07-20',
     },
     baseline: {
@@ -45,7 +45,7 @@ describe('exportarJSON', () => {
     expect(envoltorio.app).toBe('fzth')
     expect(envoltorio.version).toBe(1)
     expect(envoltorio.exportadoEl).toBe('2026-07-20T10:00:00.000Z')
-    expect(envoltorio.estado.perfil.apodo).toBe('Emilio')
+    expect(envoltorio.estado.perfil.apodo).toBe('Noa')
   })
 
   it('usa el exportadoEl que pasa el caller', () => {
@@ -89,7 +89,7 @@ describe('importarJSON', () => {
   })
 
   it('texto que no es JSON lanza con mensaje claro en español', () => {
-    expect(() => importarJSON('esto no es una copia')).toThrow(/JSON válido/)
+    expect(() => importarJSON('esto no es una copia')).toThrow(/no es una copia/)
   })
 
   it('JSON sin la marca de la app lanza', () => {
@@ -104,14 +104,14 @@ describe('importarJSON', () => {
   })
 
   it('sin estado, o con estado que no es un objeto, lanza', () => {
-    expect(() => importarJSON(JSON.stringify({ app: 'fzth', version: 1 }))).toThrow(/estado válido/)
-    expect(() => importarJSON(JSON.stringify({ app: 'fzth', version: 1, estado: 'nada' }))).toThrow(/estado válido/)
+    expect(() => importarJSON(JSON.stringify({ app: 'fzth', version: 1 }))).toThrow(/vacía/)
+    expect(() => importarJSON(JSON.stringify({ app: 'fzth', version: 1, estado: 'nada' }))).toThrow(/vacía/)
   })
 
   it('colecciones con forma imposible lanzan (no se descartan en silencio)', () => {
     const conSesionesRotas = JSON.stringify({ app: 'fzth', version: 1, estado: { sesiones: 'rotas' } })
     expect(() => importarJSON(conSesionesRotas)).toThrow(/dañados.*sesiones/)
-    const conPerfilRoto = JSON.stringify({ app: 'fzth', version: 1, estado: { perfil: 'Emilio' } })
+    const conPerfilRoto = JSON.stringify({ app: 'fzth', version: 1, estado: { perfil: 'Noa' } })
     expect(() => importarJSON(conPerfilRoto)).toThrow(/dañados.*perfil/)
   })
 })
